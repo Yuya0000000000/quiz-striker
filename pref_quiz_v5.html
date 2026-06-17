@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>都道府県クイズ STRIKER</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:#07071a;color:#fff;font-family:'Noto Sans JP',sans-serif;display:flex;align-items:center;justify-content:center;}
+.orb{font-family:'Orbitron',monospace;}
+#app{width:100vw;height:100vh;max-width:100%;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden;background:#07071a;}
+#bg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none;}
+.screen{width:100%;display:none;flex-direction:column;align-items:center;position:relative;z-index:3;}
+.screen.active{display:flex;}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:rpl .5s ease-out forwards;pointer-events:none;}
+@keyframes rpl{to{transform:scale(4);opacity:0;}}
+
+/* TOP */
+#top-screen{height:100%;justify-content:flex-start;padding:24px 16px 20px;gap:0;align-items:center;}
+#top-screen h1{font-family:'Orbitron',monospace;font-size:21px;font-weight:900;color:#ffe066;letter-spacing:4px;margin-bottom:2px;}
+.top-tagline{font-size:10px;color:#5555aa;letter-spacing:2px;margin-bottom:12px;}
+.coin-display{font-family:'Orbitron',monospace;font-size:12px;color:#ffe066;background:#1a1a2e;border:1px solid #3a3a6e;border-radius:20px;padding:5px 16px;margin-bottom:12px;letter-spacing:2px;}
+#top-preview{margin-bottom:10px;}
+.mode-section{width:100%;max-width:540px;margin-bottom:12px;}
+.mode-title{font-family:'Orbitron',monospace;font-size:9px;color:#5555aa;letter-spacing:3px;margin-bottom:7px;text-align:left;padding-left:2px;}
+.mode-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.mode-grid.two-col{grid-template-columns:repeat(2,1fr);}
+
+/* MODE BUTTONS */
+.mode-btn{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:1px;padding:10px 10px;border-radius:8px;cursor:pointer;border:1.5px solid;transition:transform .1s;position:relative;overflow:hidden;text-align:left;}
+.mode-btn .mb-label{font-size:12px;font-weight:900;display:block;margin-bottom:2px;}
+.mode-btn .mb-sub{font-size:8px;font-weight:400;color:#7777aa;letter-spacing:1px;}
+.mode-btn .clear-mark{position:absolute;top:6px;right:8px;font-size:14px;line-height:1;}
+.mode-btn.map-all{background:#1a1a3a;border-color:#ffe066;color:#ffe066;}
+.mode-btn.map-all .mb-sub{color:#888855;}
+.mode-btn.region{background:#0f0f2e;border-color:#2e2e6e;color:#aaaaff;}
+.mode-btn.region:hover{border-color:#7f77dd;}
+.mode-btn.region.cleared{border-color:#5dcaa5;background:#0a1a14;}
+.mode-btn.knowledge{background:#0a1a0a;border-color:#5dcaa5;color:#5dcaa5;}
+.mode-btn.knowledge .mb-sub{color:#336655;}
+.mode-btn:hover{transform:scale(1.03);}
+.top-utils{display:flex;gap:8px;width:100%;max-width:540px;margin-bottom:10px;}
+.util-btn{flex:1;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:1px;padding:11px 0;border-radius:8px;cursor:pointer;border:1.5px solid;transition:transform .1s;position:relative;overflow:hidden;text-align:center;}
+.util-btn.hangar{background:#100a1a;border-color:#7f77dd;color:#7f77dd;}
+.util-btn.shop{background:#0a1a10;border-color:#5dcaa5;color:#5dcaa5;}
+.util-btn:hover{transform:scale(1.04);}
+
+/* STREAK DISPLAY */
+.streak-row{display:flex;align-items:center;gap:10px;width:100%;max-width:540px;margin-bottom:6px;padding:6px 10px;background:#0f0f2e;border:1px solid #2e2e6e;border-radius:8px;}
+.streak-lbl{font-family:'Orbitron',monospace;font-size:9px;color:#5555aa;letter-spacing:2px;}
+.streak-val{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;color:#ffe066;}
+.streak-best{font-family:'Orbitron',monospace;font-size:9px;color:#7777aa;margin-left:auto;}
+
+/* HANGAR */
+#hangar-screen{height:100%;flex-direction:row;gap:0;padding:0;}
+#hangar-screen h2{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:#ffe066;letter-spacing:3px;}
+#hangar-parts{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;}
+#hangar-right{width:220px;flex-shrink:0;border-left:1px solid #1a1a3a;padding:16px 12px;display:flex;flex-direction:column;gap:10px;align-items:center;overflow-y:auto;}
+.hs{width:100%;max-width:560px;}
+.hs h3{font-family:'Orbitron',monospace;font-size:10px;color:#5555aa;letter-spacing:2px;margin-bottom:7px;}
+.parts-grid{display:flex;gap:7px;flex-wrap:wrap;}
+.part-opt{min-width:68px;padding:7px 9px;background:#0f0f2e;border:1.5px solid #2e2e6e;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:border-color .15s;position:relative;}
+.part-opt.sel{border-color:#ffe066;background:#1a1a40;}
+.part-opt.locked{opacity:.4;cursor:default;}
+.part-opt .plabel{font-family:'Orbitron',monospace;font-size:8px;color:#7777aa;letter-spacing:1px;}
+.part-opt .pname{font-family:'Orbitron',monospace;font-size:9px;color:#eef;font-weight:700;}
+.part-opt .locked-tag{font-family:'Orbitron',monospace;font-size:8px;color:#e24b4b;position:absolute;top:3px;right:3px;}
+.color-grid{display:flex;gap:7px;flex-wrap:wrap;}
+.color-opt{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .1s;}
+.color-opt.sel{border-color:#fff;transform:scale(1.15);}
+#pilot-name{font-family:'Orbitron',monospace;font-size:13px;background:#0f0f2e;border:1.5px solid #3a3a6e;color:#ffe066;padding:9px 14px;border-radius:6px;outline:none;width:180px;letter-spacing:1px;}
+#pilot-name:focus{border-color:#ffe066;}
+#hangar-preview{width:100%;max-width:560px;background:#0f0f2e;border:1.5px solid #2e2e6e;border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px;}
+#preview-plane{flex-shrink:0;}
+.preview-info .pname2{font-family:'Orbitron',monospace;font-size:13px;color:#ffe066;font-weight:700;}
+.preview-info .pstat{font-family:'Orbitron',monospace;font-size:9px;color:#7777aa;margin-top:4px;letter-spacing:1px;line-height:1.7;white-space:pre-line;}
+.hangar-btns{display:flex;gap:10px;}
+
+/* SHOP */
+#shop-screen{height:100%;padding:16px;overflow-y:auto;flex-direction:column;gap:12px;}
+#shop-screen h2{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#5dcaa5;letter-spacing:3px;}
+.shop-coins{font-family:'Orbitron',monospace;font-size:12px;color:#ffe066;letter-spacing:2px;}
+.shop-grid{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.shop-card{background:#0f0f2e;border:1.5px solid #2e2e6e;border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;gap:5px;}
+.shop-card.owned{border-color:#534ab7;opacity:.55;}
+.shop-card .sc-tag{font-family:'Orbitron',monospace;font-size:8px;color:#5555aa;letter-spacing:1px;}
+.shop-card .sc-name{font-family:'Orbitron',monospace;font-size:10px;color:#eef;font-weight:700;}
+.shop-card .sc-desc{font-size:10px;color:#7777aa;line-height:1.4;}
+.sc-btn{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;padding:6px 0;border-radius:5px;cursor:pointer;border:1px solid;letter-spacing:1px;position:relative;overflow:hidden;}
+.sc-btn.buy{background:#ffe066;color:#07071a;border-color:#ffe066;}
+.sc-btn.bought{background:transparent;color:#534ab7;border-color:#534ab7;cursor:default;}
+.sc-btn.cant{background:transparent;color:#333;border-color:#333;cursor:default;}
+.sc-btn.buy:hover{transform:scale(1.04);}
+
+/* GAME */
+#game-screen{height:100%;}
+#top-bar{width:100%;padding:9px 12px 5px;display:flex;align-items:center;gap:7px;background:rgba(7,7,26,.92);border-bottom:1px solid #1a1a3a;z-index:10;}
+#home-btn{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;background:transparent;border:1px solid #3a3a6e;color:#7777aa;padding:5px 9px;border-radius:4px;cursor:pointer;transition:border-color .15s,color .15s;position:relative;overflow:hidden;}
+#home-btn:hover{border-color:#ffe066;color:#ffe066;}
+#stage-lbl{font-family:'Orbitron',monospace;font-size:10px;color:#5555aa;letter-spacing:2px;}
+#mode-badge{font-family:'Orbitron',monospace;font-size:8px;padding:2px 7px;border-radius:10px;letter-spacing:1px;}
+#timer-wrap{flex:1;height:4px;background:#1a1a3a;border-radius:2px;overflow:hidden;}
+#timer-bar{height:100%;background:#ffe066;border-radius:2px;transition:width .1s linear,background .3s;}
+#score-lbl{font-family:'Orbitron',monospace;font-size:11px;color:#ffe066;}
+#coin-lbl{font-family:'Orbitron',monospace;font-size:11px;color:#5dcaa5;}
+#hp-bar{display:flex;gap:2px;}
+.hp-pip{width:9px;height:9px;border-radius:2px;background:#e24b4b;}
+.hp-pip.dead{background:#2a1a1a;}
+
+/* STREAK IN GAME */
+#streak-hud{font-family:'Orbitron',monospace;font-size:9px;color:#ef9f27;letter-spacing:1px;white-space:nowrap;}
+
+#countdown-wrap{display:flex;align-items:center;justify-content:center;padding:2px 0 0;}
+#countdown-num{font-family:'Orbitron',monospace;font-size:56px;font-weight:900;line-height:1;color:#ffe066;text-align:center;transition:color .3s;}
+#quiz-area{flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:6px 14px 0;overflow:hidden;}
+#quiz-panel{background:#0f0f2e;border:1.5px solid #2e2e6e;border-radius:16px;padding:16px 14px;width:100%;max-width:530px;text-align:center;transform-origin:center center;}
+#q-num{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:3px;color:#534ab7;margin-bottom:6px;}
+#q-img-wrap{width:160px;height:118px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;}
+#q-img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(100,120,255,.5));}
+#q-text{font-size:14px;font-weight:700;line-height:1.5;color:#e8e8ff;margin-bottom:4px;}
+#q-hint{font-size:11px;color:#534ab7;min-height:14px;font-style:italic;}
+#feedback-row{height:20px;display:flex;align-items:center;justify-content:center;margin:4px 0 6px;}
+#feedback{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:1px;}
+
+/* COCKPIT */
+#cockpit-area{width:100%;display:flex;align-items:flex-end;justify-content:center;padding:2px 0 4px;position:relative;height:100px;}
+#cockpit-plane{position:absolute;bottom:0;left:50%;transform:translateX(-50%);animation:hov 2.5s ease-in-out infinite alternate;}
+@keyframes hov{from{transform:translateX(-50%) translateY(0);}to{transform:translateX(-50%) translateY(-6px);}}
+#cockpit-pilot{position:absolute;bottom:4px;left:50%;transform:translateX(calc(-50% + 58px));font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;opacity:.85;white-space:nowrap;}
+#exhaust-canvas{position:absolute;bottom:0;left:0;width:100%;height:100%;pointer-events:none;}
+
+#input-bar{width:100%;background:#0b0b22;border-top:1.5px solid #2e2e6e;padding:10px 12px 14px;display:flex;gap:7px;align-items:center;}
+#game-body{flex:1;display:flex;overflow:hidden;}
+#game-left{width:200px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-right:1px solid #1a1a3a;padding:8px 10px 0;}
+#game-right{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#answer-input{width:100%;font-family:'Orbitron',monospace;font-size:14px;background:#07071a;border:1.5px solid #3a3a6e;color:#ffe066;padding:10px 12px;border-radius:8px;outline:none;letter-spacing:1px;transition:border-color .2s,box-shadow .2s;}
+#answer-input::placeholder{color:#2a2a5a;font-size:11px;}
+#answer-input:focus{border-color:#ffe066;box-shadow:0 0 0 3px rgba(255,224,102,.1);}
+#fire-btn{font-family:'Orbitron',monospace;background:#ffe066;color:#07071a;border:none;padding:10px 0;font-size:11px;font-weight:900;border-radius:8px;cursor:pointer;letter-spacing:2px;width:100%;position:relative;overflow:hidden;}
+
+/* HARD */
+#hard-banner{display:none;position:absolute;inset:0;z-index:40;align-items:center;justify-content:center;flex-direction:column;background:rgba(7,7,10,.92);}
+#hard-banner.show{display:flex;}
+.hard-title{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;letter-spacing:4px;margin-bottom:8px;color:#e24b4b;animation:hpulse .6s ease-in-out infinite alternate;}
+@keyframes hpulse{from{text-shadow:0 0 10px #e24b4b;}to{text-shadow:0 0 24px #ff0000,0 0 48px #ff6600;}}
+.hard-sub{font-family:'Orbitron',monospace;font-size:11px;color:#ef9f27;letter-spacing:2px;margin-bottom:14px;}
+.hard-reward{font-family:'Orbitron',monospace;font-size:15px;color:#ffe066;letter-spacing:2px;}
+.hard-close{font-family:'Orbitron',monospace;font-size:10px;color:#7777aa;margin-top:14px;letter-spacing:1px;}
+
+/* OVERLAY */
+.overlay{display:none;position:absolute;inset:0;z-index:50;background:rgba(7,7,26,.88);align-items:center;justify-content:center;}
+.overlay.show{display:flex;}
+.overlay-box{background:#0f0f2e;border:1.5px solid #ffe066;border-radius:14px;padding:26px 22px;text-align:center;max-width:260px;}
+.overlay-box p{font-family:'Orbitron',monospace;font-size:11px;color:#eef;line-height:1.6;margin-bottom:18px;letter-spacing:1px;}
+.overlay-btns{display:flex;gap:8px;justify-content:center;}
+.obtn{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;padding:8px 16px;border-radius:6px;cursor:pointer;letter-spacing:1px;border:1.5px solid;position:relative;overflow:hidden;}
+.obtn.yes{background:#e24b4b;color:#fff;border-color:#e24b4b;}
+.obtn.no{background:transparent;color:#ffe066;border-color:#ffe066;}
+
+/* COIN POP */
+.coin-pop{position:absolute;font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#ffe066;pointer-events:none;z-index:30;animation:crise 1.3s ease-out forwards;}
+@keyframes crise{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-70px) scale(1.2);opacity:0;}}
+.streak-pop{position:absolute;font-family:'Orbitron',monospace;font-size:16px;font-weight:900;pointer-events:none;z-index:30;animation:crise 1.5s ease-out forwards;}
+
+/* RESULT */
+#result-screen{height:100%;justify-content:center;text-align:center;padding:40px 20px;gap:8px;}
+#result-screen h2{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:#ffe066;letter-spacing:3px;}
+#result-mode-lbl{font-family:'Orbitron',monospace;font-size:10px;color:#7777aa;letter-spacing:2px;margin-bottom:4px;}
+#result-score{font-family:'Orbitron',monospace;font-size:48px;font-weight:900;}
+#result-streak-block{background:#0f0f2e;border:1.5px solid #3a3a3a;border-radius:10px;padding:12px 20px;margin:4px 0;}
+#result-streak-cur{font-family:'Orbitron',monospace;font-size:13px;color:#ef9f27;letter-spacing:1px;}
+#result-streak-best{font-family:'Orbitron',monospace;font-size:11px;color:#7777aa;margin-top:3px;letter-spacing:1px;}
+#result-coins{font-family:'Orbitron',monospace;font-size:13px;color:#5dcaa5;margin-bottom:4px;}
+#result-msg{font-size:13px;color:#7777aa;margin-bottom:14px;}
+.result-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.mbtn{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;padding:12px 0;border-radius:6px;cursor:pointer;border:1.5px solid;transition:transform .1s;position:relative;overflow:hidden;width:150px;}
+.mbtn.primary{background:#ffe066;color:#07071a;border-color:#ffe066;}
+.mbtn.secondary{background:transparent;color:#ffe066;border-color:#ffe066;}
+.mbtn:hover{transform:scale(1.04);}
+
+/* PARTICLES */
+.text-bullet{position:absolute;pointer-events:none;z-index:22;font-family:'Orbitron',monospace;font-weight:900;white-space:nowrap;animation:tblt var(--dur,.5s) ease-in forwards;}
+@keyframes tblt{0%{transform:translateX(-50%) translateY(0) scale(1);opacity:1;}80%{opacity:1;}100%{transform:translateX(-50%) translateY(var(--travel,-280px)) scale(.5);opacity:0;}}
+.ep{position:absolute;border-radius:50%;pointer-events:none;z-index:22;animation:epa var(--dur) ease-out forwards;}
+@keyframes epa{from{transform:translate(0,0) scale(1);opacity:1;}to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0;}}
+.ring-wave{position:absolute;border-radius:50%;pointer-events:none;z-index:21;border:3px solid var(--rc,#ffe066);animation:rwa .65s ease-out forwards;}
+@keyframes rwa{from{transform:translate(-50%,-50%) scale(0);opacity:.9;}to{transform:translate(-50%,-50%) scale(3.5);opacity:0;}}
+.dmg-flash{position:absolute;inset:0;background:rgba(226,75,75,.65);pointer-events:none;z-index:25;animation:fa .7s ease-out forwards;}
+.correct-flash{position:absolute;inset:0;pointer-events:none;z-index:25;background:rgba(98,208,132,.18);animation:fa .5s ease-out forwards;}
+@keyframes fa{0%{opacity:1;}100%{opacity:0;}}
+.screen-crack{position:absolute;inset:0;pointer-events:none;z-index:24;animation:cfa 1.5s ease-out forwards;}
+@keyframes cfa{0%{opacity:.9;}100%{opacity:0;}}
+@keyframes rev-in{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+.shield-basic-flash{position:absolute;inset:0;background:rgba(68,136,255,.5);pointer-events:none;z-index:25;animation:fa .6s ease-out forwards;}
+.shield-mirror-flash{position:absolute;inset:0;background:rgba(255,255,255,.4);pointer-events:none;z-index:25;animation:fa .4s ease-out forwards;}
+.shield-dark-flash{position:absolute;inset:0;background:rgba(102,0,170,.55);pointer-events:none;z-index:25;animation:fa .7s ease-out forwards;}
+.shield-holy-flash{position:absolute;inset:0;background:rgba(255,220,68,.35);pointer-events:none;z-index:25;animation:fa .6s ease-out forwards;}
+.shield-ice-flash{position:absolute;inset:0;background:rgba(136,221,255,.45);pointer-events:none;z-index:25;animation:fa .6s ease-out forwards;}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="bg"></canvas>
+  <div id="hard-banner">
+    <div class="hard-title">⚠ 難問出現 ⚠</div>
+    <div class="hard-sub">EXTREME DIFFICULTY QUESTION</div>
+    <div class="hard-reward" id="hard-reward-txt">正解でコイン 3倍！</div>
+    <div class="hard-close">[ タップして開始 ]</div>
+  </div>
+  <div class="overlay" id="home-overlay">
+    <div class="overlay-box">
+      <p>MISSION ABORT?<br>HOMEに戻りますか？</p>
+      <div class="overlay-btns">
+        <button class="obtn yes" id="overlay-yes">YES</button>
+        <button class="obtn no" id="overlay-no">NO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP -->
+  <div id="top-screen" class="screen">
+    <h1 class="orb">QUIZ STRIKER</h1>
+    <p class="top-tagline orb">都道府県 BATTLE SYSTEM</p>
+    <div id="top-preview"></div>
+    <div id="home-cockpit-area" style="width:100%;max-width:540px;display:flex;align-items:flex-end;justify-content:center;padding:2px 0 6px;position:relative;height:90px;">
+      <canvas id="home-exhaust-canvas" style="position:absolute;bottom:0;left:0;width:100%;height:100%;pointer-events:none;"></canvas>
+      <div id="home-cockpit-plane" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);animation:hov 2.5s ease-in-out infinite alternate;"></div>
+      <div id="home-cockpit-pilot" style="position:absolute;bottom:4px;left:50%;transform:translateX(calc(-50% + 54px));font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;opacity:.85;white-space:nowrap;"></div>
+    </div>
+    <div class="coin-display" id="top-coins">💰 0 COINS</div>
+
+    <!-- 連続正答ストリーク表示 -->
+    <div class="streak-row">
+      <span class="streak-lbl">🔥 STREAK</span>
+      <span class="streak-val" id="top-streak">0</span>
+      <span class="streak-best" id="top-best">BEST: 0</span>
+    </div>
+
+    <div class="top-utils">
+      <button class="util-btn hangar" onclick="goHangar()">✦ FIGHTER HANGAR</button>
+      <button class="util-btn shop" onclick="goShop()">🛒 PARTS SHOP</button>
+    </div>
+
+    <!-- 地図クイズ -->
+    <div class="mode-section">
+      <div class="mode-title">① 地図シルエットクイズ</div>
+      <div class="mode-grid">
+        <button class="mode-btn map-all" id="btn-all" onclick="startMapMode('all')">
+          <span class="mb-label">🗾 全国</span>
+          <span class="mb-sub">全47・難問あり</span>
+        </button>
+        <button class="mode-btn region" id="btn-hokkaido_tohoku" onclick="startMapMode('hokkaido_tohoku')">
+          <span class="mb-label">🏔❄ 北海道・東北</span>
+          <span class="mb-sub">7道県・全問出題</span>
+          <span class="clear-mark" id="cm-hokkaido_tohoku"></span>
+        </button>
+        <button class="mode-btn region" id="btn-kanto" onclick="startMapMode('kanto')">
+          <span class="mb-label">🗼 関東</span>
+          <span class="mb-sub">7都県・全問出題</span>
+          <span class="clear-mark" id="cm-kanto"></span>
+        </button>
+        <button class="mode-btn region" id="btn-chubu" onclick="startMapMode('chubu')">
+          <span class="mb-label">🗻 中部</span>
+          <span class="mb-sub">9県・全問出題</span>
+          <span class="clear-mark" id="cm-chubu"></span>
+        </button>
+        <button class="mode-btn region" id="btn-kinki" onclick="startMapMode('kinki')">
+          <span class="mb-label">⛩ 近畿</span>
+          <span class="mb-sub">7府県・全問出題</span>
+          <span class="clear-mark" id="cm-kinki"></span>
+        </button>
+        <button class="mode-btn region" id="btn-chugoku" onclick="startMapMode('chugoku')">
+          <span class="mb-label">🏯 中国</span>
+          <span class="mb-sub">5県・全問出題</span>
+          <span class="clear-mark" id="cm-chugoku"></span>
+        </button>
+        <button class="mode-btn region" id="btn-shikoku" onclick="startMapMode('shikoku')">
+          <span class="mb-label">🍊 四国</span>
+          <span class="mb-sub">4県・全問出題</span>
+          <span class="clear-mark" id="cm-shikoku"></span>
+        </button>
+        <button class="mode-btn region" id="btn-kyushu_okinawa" onclick="startMapMode('kyushu_okinawa')">
+          <span class="mb-label">🌋🌺 九州・沖縄</span>
+          <span class="mb-sub">8県・全問出題</span>
+          <span class="clear-mark" id="cm-kyushu_okinawa"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 知識クイズ -->
+    <div class="mode-section">
+      <div class="mode-title">② 都道府県 知識クイズ</div>
+      <div class="mode-grid two-col">
+        <button class="mode-btn knowledge" onclick="startKnowledgeMode('normal')">
+          <span class="mb-label">📚 通常問題</span>
+          <span class="mb-sub">10問ランダム</span>
+        </button>
+        <button class="mode-btn knowledge" onclick="startKnowledgeMode('hard')">
+          <span class="mb-label">⚡ 難問のみ</span>
+          <span class="mb-sub">全難問チャレンジ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HANGAR -->
+  <div id="hangar-screen" class="screen">
+    <h2>FIGHTER HANGAR</h2>
+    <div class="hs"><h3>NOSE (機首)</h3><div class="parts-grid" id="grid-nose"></div></div>
+    <div class="hs"><h3>WING (主翼)</h3><div class="parts-grid" id="grid-wing"></div></div>
+    <div class="hs"><h3>ENGINE (エンジン)</h3><div class="parts-grid" id="grid-engine"></div></div>
+    <div class="hs"><h3>WEAPON (武装)</h3><div class="parts-grid" id="grid-weapon"></div></div>
+    <div class="hs"><h3>BOOSTER (補助噴射)</h3><div class="parts-grid" id="grid-booster"></div></div>
+    <div class="hs"><h3>SHIELD (シールド)</h3><div class="parts-grid" id="grid-shield"></div></div>
+    <div class="hs"><h3>COCKPIT (コックピット)</h3><div class="parts-grid" id="grid-cockpit"></div></div>
+    <div class="hs"><h3>COLOR</h3><div class="color-grid" id="color-grid"></div></div>
+    <div class="hs"><h3>PILOT NAME</h3><input id="pilot-name" maxlength="10" placeholder="ACE PILOT" value="ACE PILOT"/></div>
+    <div id="hangar-cockpit-area" style="width:100%;max-width:560px;display:flex;align-items:flex-end;justify-content:center;padding:2px 0 4px;position:relative;height:86px;">
+      <canvas id="hangar-exhaust-canvas" style="position:absolute;bottom:0;left:0;width:100%;height:100%;pointer-events:none;"></canvas>
+      <div id="hangar-cockpit-plane" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);animation:hov 2.5s ease-in-out infinite alternate;"></div>
+      <div id="hangar-cockpit-pilot" style="position:absolute;bottom:4px;left:50%;transform:translateX(calc(-50% + 52px));font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;opacity:.85;white-space:nowrap;"></div>
+    </div>
+    <div id="hangar-preview"><div id="preview-plane"></div><div class="preview-info"><div class="pname2" id="preview-name-lbl">ACE PILOT</div><div class="pstat" id="preview-stat-lbl"></div></div></div>
+    <div class="hangar-btns">
+      <button class="mbtn secondary" style="width:125px;" onclick="goTop()">BACK</button>
+      <button class="mbtn primary" style="width:125px;" onclick="saveHangar()">SAVE</button>
+    </div>
+  </div>
+
+  <!-- SHOP -->
+  <div id="shop-screen" class="screen">
+    <h2>PARTS SHOP</h2>
+    <div class="shop-coins" id="shop-coins-lbl">💰 0 COINS</div>
+    <div id="shop-content" style="width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px;"></div>
+    <div style="margin-top:6px;"><button class="mbtn secondary" style="width:130px;" onclick="goTop()">BACK</button></div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game-screen" class="screen">
+    <div id="top-bar">
+      <button id="home-btn" onclick="confirmHome()">HOME</button>
+      <span id="stage-lbl" class="orb">Q--/--</span>
+      <span id="mode-badge"></span>
+      <span id="streak-hud"></span>
+      <div id="timer-wrap"><div id="timer-bar"></div></div>
+      <span id="score-lbl" class="orb">0PT</span>
+      <span id="coin-lbl" class="orb">💰0</span>
+      <div id="hp-bar"></div>
+    </div>
+    <div id="countdown-wrap"><div id="countdown-num">15</div></div>
+    <div id="quiz-area">
+      <div id="quiz-panel">
+        <div id="q-num">QUESTION 1</div>
+        <div id="q-img-wrap"><img id="q-img" src="" alt=""/></div>
+        <div id="q-text"></div>
+        <div id="q-hint"></div>
+      </div>
+    </div>
+    <div id="feedback-row"><span id="feedback"></span></div>
+    <div id="cockpit-area">
+      <canvas id="exhaust-canvas"></canvas>
+      <div id="cockpit-plane"></div>
+      <div id="cockpit-pilot"></div>
+    </div>
+    <div id="input-bar">
+      <input id="answer-input" type="text" placeholder="答えを入力 → Enter で発射" autocomplete="off"/>
+      <button id="fire-btn" onclick="fire()">FIRE ▶</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="screen">
+    <h2>MISSION COMPLETE</h2>
+    <div id="result-mode-lbl"></div>
+    <div id="result-score" class="orb"></div>
+    <div id="result-streak-block">
+      <div id="result-streak-cur"></div>
+      <div id="result-streak-best"></div>
+    </div>
+    <div id="result-coins"></div>
+    <div id="result-msg"></div>
+    <div class="result-btns">
+      <button class="mbtn secondary" onclick="goTop()">HOME</button>
+      <button class="mbtn primary" onclick="retryGame()">RETRY</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ DATA ═══════════════
+const PD=[{n:"北海道",r:"hokkaido",a:["北海道", "ほっかいどう"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABEAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEEBgUCA//EACsQAAEEAQQABQQCAwAAAAAAAAEAAgMEEQUSITETQVFhcRQiMkIGgZGh0f/EABkBAQEBAQEBAAAAAAAAAAAAAAABAwQCBf/EAB8RAAIDAAICAwAAAAAAAAAAAAABAgMRITEEEhMiYf/aAAwDAQACEQMRAD8AySIiAlTtO3dg4zjK+3jMdT8KTcXsOY8YwM95WmZDBboBoaPDlaDwMc47+VjZb8eaiaZFFZvVH0rBifyO2u9Qqy1TTWooREVAREQBemtc9wa0EuPQHmupptAsMdy05kcIORu/b0XqfUK1OZ40+FhcfykPI/r2WTs5yK0mnKkjfFI6ORpa5pwQfJEllfNK6SQ7nOOSUWq/SnhERAStVo0bo9NiD85dlwHoCsvHG+V4ZG0ucegAtfTY6KnDG8fc1gBHuuTyn9UiM8X6Ud6HY7h7fxd6FZWxXlrSmOZpa4f7+Fs18bVWK3F4co48iOx8LCm9w4fREzGqQCel37egse5pquEY/YOyR/Sr267KrI9PgIM05HiPPpngfC7I3Rl0XShUoz3C4QtztGSScD4XutUYLhiuvELWDLhnv2Vi/ZNQfQViWsj/ADcOC93mqP0030/1BYfCzjcfMqpuS18J9A++oX3W5A1n2QM4Yz29SqSItIxUViKERFQFap0Jbok8IsywZwTyVXYx0jwxgLnE4AHmu/pGlvrPE8xIdt4aD18rK2xQju8kZS0qpZi1KJz4XtaMkkjHHS0iKGua4fa4OA44OV86yx2PWiEoi+Nq1HThMsp46AHZKzSbeIh9lT1KiLkP2Nb44xseeMcrmH+Qy+ISIWbPIZOf8qlY1K1Y2bpC3b1t4z8rqr8exS3ouEPEVaw9smLJ2kEgkAO9fdVi9xaGlx2joZ4UdqF3pYegiIqAiIgLVRzK8sFl7gQJOWDvA8129Sinv14TTeHRO5IzjKzY5K0M1lmlaZFFDIJJHDLT2Pc/C5rk/aLj2RnLtahbdCKspLdn2u9XfKrV7EtaQPheWu9vNWL98XS0+AyNw7cOyqS2jFeuNYDU6dqkdwbH4jmH654d8Ll6/NvuiIHiNuP7PP8AxcsHByFLnOe4ucS4nsk5WcaIwn7IYeURFuUIiIAiIgCIiAKURAQiIgCIiAIiIAiIgCIiAIiID//Z"},{n:"青森県",r:"tohoku",a:["青森県", "青森", "あおもりけん", "あおもり"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EAC0QAAIBAwMDAwIGAwAAAAAAAAABAgMEEQUSMSFBURMiYRRxBiMyM0JDUoGR/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECAwQF/8QAIBEBAQEAAgICAwEAAAAAAAAAAAECAxEEEiExEyJBI//aAAwDAQACEQMRAD8AqQAAAAAAAAOmxt3c3UKaWVnMvsSuoaKtnqWqw1zHyZ65M5szUdoEGWnFtNYa7GDRIAAAAAAAAASenaX9ZQnUlJx7RwV1qZndEYZOylpdzVrSgo4UXhyfBrqWk6N2reo1ltLK+R7T67R2mdBtlCg6zXunx9iWNdvTVKjCEeEjzcXVG3g5VZpYPL3bybtirkvtJpXU98Xsl3x3NNHQqUJZqzc0u3Aev0fUwqcnHyScpp0HNPo1k1uubEkoqd8oK8qKnFRinhJHOepy3TlJ922eT0J9LgAJAAAZLdp1H0LKlDvjJUVyXSj+zD7HJ5d/WRWvePBXddThfwmucZ/4WMg/xFRbVOqlx0Zh41/0I1VddnKio0obZY6tkXVqzrT3VJOUvLPdnQdzcwpdcN9ceDo1HTp2Uk091N9/B3ZmMX1n2n4jhinJpLl9C4NbbHb4gV3SLX6i8Tf6YdWWWu8W8/hHP5Gv2mUaUwwZMHYsAAADJYtL063drCrUhunJZ93Uz5OScc7qLekJa29StWgoQbWVl46FvgtsEvCEacaaxGKS+DJ5/NzfkVEc2oW7ubOdNL3NdPudPAMs25vcEfpmmxs4754lVffwd1WlCtBwmk0/J6BOt61r2o5NPsY2cJpPLk28/BtvZbLOq1/izczXXj6lvOL7rBM1dblophg9SW2TT7PB5PXXAABkuFjHZZ0ovtFFPJux1r3Rp3CSXG5cHP5GNbz8IqcBxPV7Nf2rk03OtUKcPyX6kn4OGcO7fpVJ9wV6GvVlPM6cXH4O2Ou2zhmSkpeMF74/JP4dJQFdu9bq1fbQWxeXyTttUVShF71J46tFd8OsTujcYayn8gGIqeoW1Sld1X6ctuc5x0OMu0lBp7sfOSt6tbW9GpuoVI5b6wT4PS4eb3+LEy/xGgA6VgAAZBgAAABks+i0I07GM/5T6sq50QvLinBQhWkorhJmXLi7z1KiztN6vqUrfFKg1vfL8EUtWvEser/vBxyk5ycpNtvlswMcWczro6bp3dxUzurTefk0mAa9dJAAAAAAAAAAAAAAAAAAAAAH/9k="},{n:"岩手県",r:"tohoku",a:["岩手県", "岩手", "いわてけん", "いわて"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEFBgQCA//EACoQAAICAgEDAwMEAwAAAAAAAAABAgMEEQUSITEiQVEGE3EUMlKRI2Fi/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECBAUD/8QAHxEBAAIDAQACAwAAAAAAAAAAAAECAwQRMSFBEhNx/9oADAMBAAIRAxEAPwDJAAAAe4QlZLphFyl8JAeCdPWyy43jLLb1K+txrj37+5olRV09P246+NGfJnrSeeo6x8KLbP2Vyl+EdS4nK+zKyUVHS30vyzUKEY+El+A1uLR4ztz9QjssSQdGbU6cuyDWvU2vwc5tiex1YABIAAAAABpeDpgsJWdCU236vkzZr8CpU4dUE9+nyZtm3KcVl0EkDZzUJIBIGc+oHB5kFFepR7lSavlMKGVjSlr/ACRW4tGVOpgvFqRz6WhAAPdIAAAAA+2NRLJvjVBpOXuzV4VFmPjqqyfX0+GZjjuv9fT0fu6jXIxbVp+IVkCAMKBAAA+6aZj82KhmWxXjqZsH4Zjsx7zLn/2zbqeymPXwABuWAAAAJAsOEqlZnqS8QW2afRW8HTCvDVke8p+WWZzNi/5X/igBsgzgAAHkoOfhVGyrpWpd96+C/fZNmU5S22zMlG1pqL9KT8I1asTNupj1xAA6KwAAABIF59PZDasofhepF2Z36fesya+YmiOZsxzIrPoADOgBJDA+OZdCjGnZNNxS9jHye5Nr3ZoudnJYiUJpJvUl8mbOlrV5TqYAAaVgAAAAB28VcqM+EpPUX2bNVCSktxaaMSdmFyV2H2i+qH8WZs2H9nzHqJhrAUvGcrbk5bruaUWtrRb/AHIfyX9mG+K1J5Kr55WVXi1qdj7N6OLM5ZY71GtzjOO4ST7FVzGU8jLcYy3CHZa+TgbbSTb0vBsx69eRNkxD1bbO6xzm223s8AGtYAAAAAAAAAAEptPabT/0SpSXiT/sADyAAAAAAAAAAP/Z"},{n:"宮城県",r:"tohoku",a:["宮城県", "宮城", "みやぎけん", "みやぎ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEFBgQCA//EACgQAAICAgEEAgEEAwAAAAAAAAABAgMEEQUSITFBUWETBiIycTORsf/EABkBAQADAQEAAAAAAAAAAAAAAAABAgMFBP/EAB4RAQEAAwADAQEBAAAAAAAAAAABAgMRBBIxISJR/9oADAMBAAIRAxEAPwDJAAAASk5PSTbfpAQC4wOHlYuvIXb1Hev9nJm8ddiNtrqh8r1/ZSbMbfXqOxxAkgukALTiePWT1TuhuDWovfsrllMZ2ot4qwd/IcbZhvq/lX8/BwEzKZTsSAAkAAALrgp0yk65wj+Rd1L2ylLLhKpTzeqK7RXdme2fxUX403hdux5nBTjqS2j0Dk94q5K+Nxa96qi9/RRcpiuvNkqoPpa3qK8GoPLhFvbimzfXvuN7f0+MfXj22WRioS7vXg1uPXHHxoxXZRR9FGKfaKPnkW111SdjSWidm27eSQtUHM50cixV1S3CPn42VZ9LnB3Tda1Bt6X0fM6GOMxnItAAFkgAAGo4auuGHFwacpLbZmC64CF3VKe3+L4+zDyJ3C/qKvSSActUH0AA9lbzNs4Y7hXW5OS05JeEWKOfkJdGHa15UX/w11XmcGRIJIOsuAAAAAPUIuclGK229JGs47GeNhwg3t+WZ7iq5WZ0Olfx7s1a+DxeVn8xVp6JBDZ4UPhl5cMSvrnFtfSPMs2FeP8Amtajtb0UvNZsrb3TB6hHz9lbKyc0lKTkl42/B78PGlxlqeLZc5Y8jtXutvSXstslfmwZ9cddUfBkU2mmvKLyjma5Y0q710y15S7Mts085cIWf4oyCWQepYAAAAsOHx6snIlG2PVpbRGWXrO0rt/T1P8Akta89kXh4qrhVHphHSPRydufvl1QPjl2qnGsm/SPuV/NT6eOn99iNc7nIMxOTnNyl5b2zySQdhcAAAAAAAAOnCzJYdjnGKlta7nMCLJZyjQYXNqy3pyNQXp7OmzmcSD119X9dzLEmF8fC3qONrVNW1xmvDWys562CxPxuX7m+yObD5uNVEa7K3+1a2ivz8p5eQ59+ldopmWvRcdnb8RI5QAe1YAAAAAAAAAAAAAAAAAAAAAAAAAAH//Z"},{n:"秋田県",r:"tohoku",a:["秋田県", "秋田", "あきたけん", "あきた"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAwQFAv/EACsQAAICAgEEAgEBCQAAAAAAAAABAgMEEQUSITFBUWETcRQiMjM0cpGSof/EABkBAQADAQEAAAAAAAAAAAAAAAABAgQFA//EAB4RAQEAAgMAAwEAAAAAAAAAAAABAhEDBCESMUEy/9oADAMBAAIRAxEAPwCpAAASk29JbZBtcb/X0/3EW6mxiVFr8VT/ANWZsbjsjJl+7BxXzLsWxRS9L/BOkvCS/QxXt38iu6rdvB5MI7hKM/pdjVXHZTn0fhlv/hbgVnayn3DdVHIwMjHklODe1vcVvRrF2kotPqW0VPkXU8yapgoxT09e2aOHmvJ5YmVqAA0JAAAAAA2uOi5Z9Kj56tmJ41yrVn4p9D770drgsFwTyLI6b7R38HnyZzHG1FrsjRIOQqgkEAYczIji48rJptL4KlfYrbpzjHpUnvWywc/Yo4SjvvKSK0dHq46w2mAANSwAABJAAtPETV3HwUu/T2Zu9cItR2k34RU8bPvxYShVJJS+fR4/arnernY3NeGzHl1rllbvxXS4kmLHm7MeE35ktmX0YbNXSAgbJIHI5/HdlEbYv+X5X0V06HKzujmWVynLofdLfbRzzrcONxwkWgAD1SAAAAABJBmxa/y5NcNb3JbF8FsxIuOJVF+oozfqRFail8Es42V3bVAAw5V8cfHnZJ60iJN3UFZ5ScrOQt6n4ekaZ7sm7LJTl5k9s8HZk1NLwABIAAAAAB3OBxO7yJr6icRLbLhh1/hxa4L0jP2c/jhqfqK2CB6BzFQ5/M0O7Bl07bi96R0DzYuquSfwXwy+OUopRB6mtTkvhs8nYXAAAAAAAAeovpkn509nZfP6q1CnUl2W2cQFMsMc/wCojTv4XNqyXRkpRbfaS8HYjKMltNNFINijMux5JwslpP8Ah32PDk60y9x8RpcCJLcWvo1MLkacuvfV0zS7pmLO5enHi41NWWfXoxziz+WtIV3Jg68myL9SZiMl1srrZWT11Se3oxnVn0uAAkAAAAAAAAAABKbXh6AAEAAAAAAAA//Z"},{n:"山形県",r:"tohoku",a:["山形県", "山形", "やまがたけん", "やまがた"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAwQFAv/EACsQAAICAgEEAQIFBQAAAAAAAAABAgMEEQUSITFBE1FhBhQyQnEWIjM0Uv/EABkBAQADAQEAAAAAAAAAAAAAAAABAgUDBP/EAB8RAQEAAwACAwEBAAAAAAAAAAABAgMRBDESISITUf/aAAwDAQACEQMRAD8AqQAAAACUnJpLyzaXG5bmo/C9v36I46p3Ztce/Z77fYtyWkkefdu/nZIi1Vr+JyaautpSX0j5NEu7W1rRzczh6siTnB9E37Rz1+TL9ZI6rRBuZ3H24TTk+qL9o0z1yyzsWAASAAAAAAAbWHhWZdnTBaj7l9CLZJ2jq/h/H1CV7Xl6R2jDi0RxqI1x8Iy7Mrbn887VEkAnZyGO2qF0HCcU0zgchxDx4StqbcV+0sR4uUXVLq8aO2rblheT0KWQep6U3rxvseTVXAAAAAGzg435rJjVvSfdlrophj1KEIpJL0Vbj8mOJk/LOLfbXY7dfNYs/wBUnH+UePyMc8ryela6RAhJTgpLemSeH0gCDCIA5nN5box/jh+qfbf0OmanI0024snaktLs/oddNkznRUyCSDWXAAAAAAldiABbcLMptpio2JtLujbRSYtxknHaa+hccWz5Maua9ozt+qYfqKc4ygA8oHF5+9KEaYyfU3tr7HZbSTe9FQzp9eba+pv+7SZ6vGw7l3/Ez21wAaKwAAAAAHuuPXZGC/c0jwbPH/71O/8Aoi3kKtFGLTXVGMa0tIzpJLSWkQvBJj5ZW37USCDzY3GEmvKXsiTowcjaqsKyX27FRNzO5G7LbjLUYb8L2aRqadd148q0gADskAAAAADLjW/BkQs1vpe9GIAXPHujkUxsg9poylTxORvxEowacN76Wb39QWa/wrf8mfn42Xfyryu8Y8mfRjzk/SNDH5rHnV1Wy6J+0Ys/lcezEnXXLqlJa7I546c/lOxDgN7bZABqLgAAAAAAAAAAAACQABAAAAAAAAP/2Q=="},{n:"福島県",r:"tohoku",a:["福島県", "福島", "ふくしまけん", "ふくしま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAQFBgMBAv/EAC0QAAICAgAGAQIFBQEAAAAAAAABAgMEEQUSITFBURMUYQYVMlJxIiM1QmKR/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECBAMF/8QAHxEBAQACAgIDAQAAAAAAAAAAAAECEQMEEjEhIkEj/9oADAMBAAIRAxEAPwDJAAAAAAAAAHoHgAAAAAAAAAAH1XCVk1CCbk+yR8l/wTB5I/UWx6y/Sn6Kcmcwx3UWqa/Ftx5asg19/DORtnCM+kkn/JznjUzg4Srjp/YzTtz9iNsaafhmLVLh1XyQjLa31Xs8/JMT9r/9ZPrrjVUq4dorSKc3PMsdYlu1dbwSi292bcYv/WPQhcW4bTiY8Z1b3vT2zQHzOuNkdTimvuc8OfKWbvwhmeGcP+sc3LajFaWvZDuqdNsq5d4vRsaqa6U1XFRT9FRx7Fj8cciK009P7mjj7Hlnr8Tv5UIANawD7rqnbPlri5S9Il0cLybLUpVOMd9W/RFyk9o2i08vzQ+T9PMt/wAGyr18ceXtohR4PhpL+3t/yToxUIKMeiXRHn8/LjnrStu30eA5ZMrY0SdKTnromZpN3Q6grOE5WRkO2OQusHrtosy2eFwuqACBQCFxjX5dZzeuhNKvj89Yaj+6SOvDN8kGcAB6y6dwaSjxGG/KaNSZPhc4159cpyUUt9WaxNSW4vafkwdqfaVW+zQHY9MaHg6htLu0cvqaedV/JHm9bJkt9DooRg24rTfc90AKGh5CBAFJ+IpdKo787Lsz/wCIW/qKl/yzR1p/RP6pwAems9NVwj/HV7b7GULXh/F3i1KqcOaK7NHDnwueOoitGRsvPpxI/wBck5eEu7K/J47W6WqIyc37XYo7Jysm5zbcn3bM/F1rfnNEiVlcSvyZt87hHxGLIe3ve3v2eA3SSTUWW3DOJ3K+FVj54y6JvwaLwYmEnCalHo09o1mBlwy6Iyi+qWmvRi7PHr7SK2JR6RcvNpxEvketvsdar6roKVc00/TMnhlrekOpnPxBLeXCPTpEt87PrwkudNt9kjNZuTLLyHbJa8JejV1uO78r6TEcAG9YAAAAAAAAO2Nk2Y1qnVLT8rwziBZsSMzLnmXfJNJdNJI5122VS3XOUX9mcwRJJNDrdkW5Di7ZuXL0WzkAT6AAAAAAAAAAAAAAAAAAAAAB/9k="},{n:"茨城県",r:"kanto",a:["茨城県", "茨城", "いばらきけん", "いばらき"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQIEA//EAC4QAAICAgEDAgUBCQAAAAAAAAABAgMEEQUSITFBUQYTIkJhsRRSYnGBkaHB8P/EABkBAQADAQEAAAAAAAAAAAAAAAABAgMEBf/EAB8RAQEAAwADAQADAAAAAAAAAAABAgMREiExBEFCYf/aAAwDAQACEQMRAD8AqQAAAAAe2Pj2ZDkq1txW2eJK8DNLKnB/cv8Av1K53xxtRUW009PyelOPbkNqqDlruyc5Pifmt20dpeq9zt4/Fjj40YqK3ruzHL9GMx8ojqpyi4ycZJpr0ZqW/IwKMhfXBN+5DchxMMWqVkbdJeIvvsnDfjn6/lPUSADdIAAAAAAAASHEVz/bYTUX0re3rsR5Yfh+fVRKL+2T0ZbcvHC1F+JgGPUyeSqem9lY5nKd2U64v6IfqTnI5KxsWUn59EVOUnKTlJ7be2zu/Lh/apjUAHasAAAAAAB042Fdld64/T+8/BFsnujmLB8P1dNM7H9zPLH4J7Tvl/RdiYophj1KuC1FHJv3Y3HxitvXqPQA4EIH4gufzIVJ9vLIUk+dWs1d/t/2Rh6+qcwi0+AANEgAAGTBOcViY2XjxdkIucNp/kpnnMJ2ot4j+PwZ5dq2mq15fv8Ags9FEMepQrikl7G1dUKo9MEkvwbnnbt12Xk+K/QD0CMANbW41tryjY1tW6pfyLY/YKhl5E8m92WefGl6Hgb2xcLZRl5TaZoexPnpcABIAAAdnHZzwrnLTcH5SOMEWSzlFmxeYpyLVDpcZPxtEkUqubrsjOPmL2iz4HJVZNaTl0zXlM4d+jx94xWzjv2Y9Ammtp7QONBoNb8htJd+xiM4y7KSb9ieUVjmKPk5raS1NbI8tfJYCzK+z1KPdMrF1UqbZVzWpRZ6mnZM8f8AVpXmADZIAAAAAGU9PaMACSw+Xtx102bnH39UdFvPSfaqv+7IUGd1YW9sRyO23lMq3t1qK/hR542Zbj29cZN+6b8nMC3jOc4ci1YfKUZWo76Z+z8kdz2N02Rvj4fZ6/wREZOMlKLaa8NElHkYX4k6crfVrtJLyYzV4ZeWKOcRYMmDoWAAAAAAAAAAAAAAAAAAAAAH/9k="},{n:"栃木県",r:"kanto",a:["栃木県", "栃木", "とちぎけん", "とちぎ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAwQFAv/EACwQAAICAgEDAwMCBwAAAAAAAAABAgMEEQUSITEiQXETUWGBsRQyNEKR0eH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIEBQP/xAAgEQEAAgIDAAIDAAAAAAAAAAAAAQIDEQQSMSEyIkFR/9oADAMBAAIRAxEAPwCpAAAAAABloosyJ9NUXJ+/4AxEncx+BWk7ptv7LsjoU8bjVQ6YwT/TZntyKVV2qZB3szhE9yx/S/t7f8ONdRZRPosjpnrTJW/iYnbEAC6QAAAAAJM+NiW5TkqkvSu7Z0+P4eUbevISevC9ilr1r6iZamFxduS1KW4Q+O7LDi4deNWowiuxmjFQWl4JOdkz2v8AH6V9SR7hg8ANDl6YSwpycNtLa+TfMd6i6ZKXg9MdutokUwg92qMbZKL3FNpP8Hg664AAAAAsnBxrWKmtOT238nUORwWO4VfVbfr76OucvP8AeVAaAPAB8gkCDxdHdUkZCJfyv4JidSKXdB13Tg/MW0Yza5L+vt+V+xqnZidwvAACQJIAFt46cXiV60vSu36G2U+rLyK4qFdktey8lpwutY8fqd5aW/k52fF1/LanjOSBsygPA2QBJp8lZOrFnOuWmkzbNfkOn+En1vtp7/wemP7wSqM5ysm5ye5N7bPJJB11wAAAAB0+EphbkylNbcdaLKkopJLsis8LkQpyWp/360yyxaktruc/lb7KT6kAGQPgDZzs7lq8WfQk5S86RelLXnUDonK5zIUcXojJet6/2aGRzV1q1CKh+W9nOssnbLqsk5P7tmzFx5rPaydPAANiwAAAAAk26OTyaEkp9SXhSNMETET6aWXjOSeXOUbEote29nSb0tvsU3Hvnj2qyvyvZ+5uW8xkWR6VqP5XcyZON2tuviuv46XJ8lGiH063ux+E/wByvzslZNynJyk/LZEpOT3Jtt+7PJox44pGoTEaAAeiQAAAAAAAAAAAAAAAAAAAAAAAH//Z"},{n:"群馬県",r:"kanto",a:["群馬県", "群馬", "ぐんまけん", "ぐんま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEEBQYDAv/EACkQAAIBAwMDBQACAwAAAAAAAAABAgMEEQUSITFBURMiYYGRFrFjcdH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAAfEQEBAAMAAgMBAQAAAAAAAAAAAQIDEQQhEjFBEzL/2gAMAwEAAhEDEQA/AOSAAAAAAD7p05VZqEE5SfRID4PuUJwxvi45WVldTcsNGjHFSv7n47FjVbJVrb2LEo8xMLvx+XxV+TmAetOhVqpunTlJR64R8Si4vEk0/DRus+QAAAAAAAACQILulKTvoYWUk8/hcs9FValGdWUk3zhcGraWFK0zsXL+zn2b8JLP1W1aXYSW5NPowDzUPOFCnFYjFGVrdSlSp+nsi5y4WV0+TZMbX6VP01Uz708I6NF7n7GAAD0lwAAACzY0fXuoQfRcv6It5OixaaRXrpSn7Iv9NCloVKLTnJyx5ZrU47YKPgk87Pyc7fSntEIqEVFdEfWSAc/2AD6AgSuTmdcqud2oPpFf2dMUbrTKN1U31Ovw8G+jPHDLuQ5QFrULeFtcunTbaxnkqnpy9nVwAEgaug0911KXhYMou2F/KycsR3KRTZLcbIi/TrBjyYX8g/xP9RpafdSu6PqOOE+x5uWnPCdqq2GAYiASyAGTwvblW1vKo+y7HuUNZpynZT2xzwaa5LnJRzdetKvWlUn1k/w8iSD11wAAAABJ1WkR2WNP/SOUOu02LjZU0+u1f0cvlf4Vq2QgM+DzkJbK1e9o0KmypNRfyz3k9sGzktQrOteTecqL2r6OjRqmy+z7dRSuqNVZhNP7PWTi44k1h/JxcKk6ct0JOL8pntK/uZJJ1pceODe+L79VPK37jSLev7ktsnzmPGTH1LTXZbZRk5RfHPYs2utunTUa0W2u67nhfarK7g6fppRfdvkvrx245cv0TrNAB0rAAAk6+xqwqW0HFrlHHlqyvalrUWJPZnmJju1/0x4ix1r4WX08lG71WjbZWcy8LqZV9q9Ws3Gi3GHnu/8AhmNtvLMNfjfuaJGjdaxVrwcIx2J985ZnEA68cZjORMnAAFkgAAAAAAAAAAAAAAAAAAAAAAAP/9k="},{n:"埼玉県",r:"kanto",a:["埼玉県", "埼玉", "さいたまけん", "さいたま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEFAwQGAv/EACsQAAICAQMDAwMEAwAAAAAAAAABAgMEBRESITFBE1FhIjKhQmJxkrHB0f/EABkBAQEBAQEBAAAAAAAAAAAAAAACAQQDBf/EACARAQADAAIBBQEAAAAAAAAAAAABAhEDEgQTISIxQVH/2gAMAwEAAhEDEQA/AOSAAAAAAAAAAAAAAAAAAAAAACQIBc6Xpld9HqXR35dvhGzbodLi/T3i/hnjPPSJyWa50Fk9GyOTScdvd7mLL0y7FXJ/VHy0uxcXrPtEmw0gZK6rLXtXByfwjzKLjJxkmmujTLa8gAAAAABmx8W3JltVHf3fhCZwYTPj41mRZGMIvZvrLboi8xNGqq2lZ9cvn/hZxqhBJRijlv5NY9oTrzj1+lTGHbZGQEnz5nZ1iNyJQjNbSJ6ARI8Rorj2ijm9ZodeXz8T/wAo6c1c/Chl18Zd1138nvw8vW3yPpyIMuRTKi6Vc+6/JiPprAAB7qUXbFT+3dbnX49VddMfTilt+Dji2wNYdMFXcm0unJdTn56WvX4pmHQg1aNRx7/smn8b/wCjUzNYWPkemouW3fbwcMcN5nMYtCfBp42p0ZCXGS5e3k2lZBrfkibUtX7gegE9/knYgR5BJHkCl1zETj60V1j3/goTs8ilXVSi/KORyanRfOt/pfTf2PpeNftXJ/Gx/GIAHSoAAEkyk5NuTbb8s8gCU9uxljlXx7XT/sYQMHQYOsVKlRufGa77+fkjJ1yEZJUrl7vsihIPH0KbuJ6uls1qitJKXN/tW5rLXl6r3hLh4KMCOCkfh1XC1yaubcHw8LfqV+bfHIyXZBNJpdzXBdaVrOxDciAAFtAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/9k="},{n:"千葉県",r:"kanto",a:["千葉県", "千葉", "ちばけん", "ちば"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEFBgQDAv/EACgQAAICAgEEAgEEAwAAAAAAAAABAgMEEQUSITFRQWEiExQyUjOR0f/EABkBAQADAQEAAAAAAAAAAAAAAAABAgQDBf/EAB4RAQACAgMBAQEAAAAAAAAAAAABAgMRBBIxIUEi/9oADAMBAAIRAxEAPwDJAAD7hXOx6hFya9LZ8tOL000/s98PIeNfGa8eJL2i9z6IZmD11JOXla9nO1+sxE/qJnTNAlpp6ZB0SAAAAAAAAAAAAABfcFkxlU8eb214T9FCd3ES6c+G35TRzy17UmET4ucriKL5OSXTJ/K7FJl8fdjWa6XOL8NI1hDipeUmYcfItX36qydXHZVvippe5djux+CnJ7vnpeol8kkuyJLW5Vp8Nyz2fwzph10NyS8xKlrT0zb632a2jgz+LqyYuUV02f2RfFyfy6Yllge2Rj2Y1jhYtP4fwzxNvqwAAAAAH3XZKqxTg9Si9pnwANjjZELKIS6l+S2joMTGycddMmteNPwavjbbLcSErI9L0edmw9P6hTWnUSD5k1GLbMok8rsqmmLlZNJIpM7mLJTlXRpJPXUVVlk7ZdVknJ+2zZTizP2ydSteQ5Si+E64Vde1/J9inANtaxWNQmI0AAskAAAlRcmkltvwiDQcNh1foRuaUpv5KZLxSu5RM6ePHcQ+pWXpfUfRexiox0uyJWl4WvoHmZMs5J+qhXc1e6sNqL7y7f7LErOcqU8JyfmPdE4dd42M2QSQequAAAAAAAAF1wLu65Jf4vv2UxqOGlGWDDSSaWmcM9tUlEu8D4ObJzqMaO5zX19nm1rNp1Crp3ryVvL5NKxZ1ua6mtJI4Mzmp2pxoXSv7MqpSc5OUm235bNmLjzE9rJ0ggA2rAAAAAAAAPqEXOSjFbbekjU8XjSxcVRm9v6Mqm4tNPTRZ4/N3VQ6ZxU/T3o45qWvXVUSsuWzv21fRW/zl4/6Zuc5Tk5Sbk35bPTJyZ5Vrss8/C9HiWxY4pXREAAOiQAAAAAAAAAAAAAAAAAAAAAAAAAAf//Z"},{n:"東京都",r:"kanto",a:["東京都", "東京", "とうきょうと", "とうきょう"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABMAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EACsQAAICAQMDAgYCAwAAAAAAAAABAgMRBAUhEjFBE2EiMlFxgZEjoWLB0f/EABkBAQEBAQEBAAAAAAAAAAAAAAABAgMEBf/EAB0RAQACAgMBAQAAAAAAAAAAAAABAgMRBCExElH/2gAMAwEAAhEDEQA/AKkAAAAAAAAAAAAAAAAAAAMpZZPaXZqpUJ2rM/PJi94pG5SZ0gATGp2WUW3TLjwpf9IyzT21PE65L8FretvJImJagZaa7mDSgAAAAAAAAAA9Rk4SUo908ote3ahX6eMm1lr+/JUiQ2nUyq1Kh1Ppn2Xucc1PurM/q0Gt0wb+Xv8AQ9xaaUs8MyfL3MI49XoqraXHpz/ogJbZqFb0RimvEs8Fq8jpXfpX6PRjz2pGjzxBVbIvTcrZt/bjBzQ2jUTcuYpJ8eclnXIUVHhLBY5NjtAQ2JutuVkur2XBto2OHS/UcpP74JsGZ5N5O1Z1u1S00JWRnmMecNEaXDWUq+mUGsrDTKldW6rZVvvF4PZgyfde1iWsAHdoPUW4yTTw1ymeQB3R3XVKOOqL92iR27dvVl0XNRl4+jIAyc7Y62jWk1C5evX9TZGSkvheSldUs5y+Pc7NLuV2naUm5wz57/s81uL11KalZb7o6etylwkstvwadNuFOp+WSZx6ncKdRoZ4nFvpfD4f6IKm6dFisreJL+yU48TXv1Ija6I8ysiu8vwRWk3mubUbP43/AJPj9nLvGpi7Ieha8856ZHOvHn61J34l7tfRVw5xX3ZXNxtpu1HqUt8r4uPJyg9mPFGPxqIYAB2UAAAAAAABkwABkGAAAAAAAf/Z"},{n:"神奈川県",r:"kanto",a:["神奈川県", "神奈川", "かながわけん", "かながわ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAgMFBP/EAC0QAAICAQMDAgUDBQAAAAAAAAABAgMRBAUSITFBUXETIjNhkRQVwSMyNEJS/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECAwUE/8QAHREBAQADAAMBAQAAAAAAAAAAAAECAxEEITESYf/aAAwDAQACEQMRAD8AqQAAAyjFyaUU234RtlpL4x5OqePYdGgEkAAAAAAAAAAAAAAHq2//ADqvcs8KoyrTectdyr6Dj+tq5JNcvJbKvpR9jx+VbOcUv1xtw2t2T51YjLyvDOf+2arjngvbki14z3WSPhx/5X4M8fJsnKe1Ou09tDxbBx+/gnTUPUXKtSUc+WWu3TQsi1hPP+r7HIW2z0+thZV/Yn1T7o9GG+Zz+n6ZLZIfCzJz5Y75/g5eq0tmlmozw0+zXZltq+nH2PPq9FDUw4yXT8Y9jHDyLMuZEtVIHT1O0W1z/o/MvRvDRz7K5VTcJrEl3R7Mcpl8Wl6wABZISTCEpyUYpuT6JI7uh2qNbjOfzT857IpnnMJ2ot41bVt0k43Tzyayl6HchHjBR6MmEFXHCJObt23OqmcAYJMQSIlFPus+5OABivwSMdTXqLOFT64Jk7eDy7lrIaevk8N9kvVlYtsldbKybzKTyzbrNS9Te5Z+VdIr0R5zq6tcwx4tJwABqlsotdN0bIpNxeepYdBudd3yrKl5i/4K0btLY6tTXNPGJIz2a5nPaLOrkmmsok10/SRswcmzl4qewyYysjHu+voeLUbpTR0lJKXp3ZbHDLL5Dr3ZJOE99jz6Qnj1z/Bsr3uuckpOUc93JdEa3x8z27B4d05fprFFNvgz1U3RujmL8Z9zKdasWGjPG/jL2fVKILDrtphPMo/LL1Xk4EouEnGSw08NHUwzmc7FpesQAXSEx6NEAC46R5q/Bttnwg3+DmbTrY2UpSkuSWJLz9jbueqhXp2+/TC+7Zzbrt2cZ/xyNw19lls6654rT7ryc9tt5bywQdGSSci8nAkgEpd3ZNVFVqptcot9PVHbKhoJqvWVSbws4LNPVxpo5TeMLq2eDyNduXYpfVRuF/waXJ9orJU5Sc5OUnlt5Z79x3F6l8K/p+W+7OcenTr/ABj7TIAA2WAABlGUoS5RbTXlGy3U23RjGybko9smkAAAAAAE9jOy6y3HxJylj1ZrAAAAAAAAAAAAAAAAAAAAAAAAAH//2Q=="},{n:"山梨県",r:"chubu",a:["山梨県", "山梨", "やまなしけん", "やまなし"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEFAwQGAv/EAC8QAAIBAwMEAAUBCQAAAAAAAAABAgMEEQUhMRITQVEUMmFxscEGIjM0QlKBoeH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBQT/xAAdEQEAAwEAAgMAAAAAAAAAAAAAAQIRAwQSITEz/9oADAMBAAIRAxEAPwDkgAAJM1pbyua6px2Xl+kX89JoToKPbSf05M79a0nJRM45kFhHSbiVZw2UU/m9mO/sJWbju5Re3HDLReszmmw0wZ7a1qXMsU1suZPhHm4oTt6rpz8cP2TsbidYgASAAAAAAeopykkt29keTJRn260J/wBskwOm0yyjb0Vt+9y37ZvGOhLqpLB7OR0tNrTqkJUUstLnk1Lywjdxam298rfGDbD3K1tNZ2Br2lrC2pKKWME3FpSrxalFPPh8Gcgn3tvtopbjQ44bpScX65RVXVpUtJqNRZT4a8nYZ3K/VrT4ig+n5luvuerl5EzOWNxy4JacW09miD3LgAAG5plOlO6Xdkko7pPyzTJImNjCXa0ujpxBnoq9Dm52yy22srctPocnrX1tMKG2AGDMF/gYCRP3AgiS6otez0Q/qIHNajYVVXnWhHMHu8cr2Vh19/8Ay0n9H+DkTq8LzevymqAAbLAAAv8AQJrtOPlS/JdFLoEF2nLy5MudzmeR+iiWRsTgxVa0aUop43MIiZ+IGQkiLTWV5JIAhrJJrXN5Tt4NykkWrWbTkDxqM0rWazuov8HJm1fXkrqq3lqmnsv1NQ6nHn6VxaIAAapAAB0GgwaoOXuTZcrByVtqNW2pduKjJZ2z4LnR7x3FNqbXXnD/AEPD35TMzdT6WhU69JxoJxbTUluvBbFL+0En2YrPMl+DHx/0gY7DWFGHTXeJL+p8P/pkq69Bfw4yf+ihIPfPGkzuJ9YW09drPimsectlfc3NS5qddR/ZLhGEF60rX6hOQAAskAAAAADasLr4W4Un8r2kaoImNjJHVQ1W2lt3I5++Cs1uvTq9ChNN5zhMqSDKnCtLbCuAANlgAAAAAAAAAAAAAAAAAAAAAAAAAAf/2Q=="},{n:"長野県",r:"chubu",a:["長野県", "長野", "ながのけん", "ながの"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAFkDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEFBgMEAv/EACkQAAICAgECBgEFAQAAAAAAAAABAgMEEQUSMRMhIkFRcRQjM0JhobH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIEBQP/xAAfEQEAAgICAgMAAAAAAAAAAAAAAQIDEQQSEzEhIjL/2gAMAwEAAhEDEQA/AMkAAABIEElzwvHwujK6+vce0UxyXGN5EViUaj7v22eXlr26o2pknJpLzbLavgbZRUp2xjtb1o9WHwvgXQtnZ1OPnrRb6PDLyNfFETLF3Vum2Vcu8Xo5lvy3GSqc8mM+qLe2n7FQaqWi0bhMAALJAAAOlX70Pf1L/pzLThcJX3u2xeiHb+2VvaKxuUS0cElFJLXkSAceVQ5ZOTVjQ6rpKKZ1M3z1znmqvfpgu39nrhx+S2pHfkeXpyMadNUJNy932KUgHSpSKRqFogABdIAAJNXxapWFCNEupLv9mUNTxOL+Nhx6lqcvNmbla6Ky9wJIOagK/I4ejIulbOc9yfyWARet7U/IynJ41eLleFU3pLb2eI9/MvfJWefbR4DrU31ja0egAFkgB9QhKyahFbk3pICFva13Nljdbx6/EWpa80VHH8PZXkxsyOnpj5pL5L0wcnJW2ohWUABbMaAe5XcvyP4tarqa8WX+Hjq52TjXCcUpb1Ob7HvXBe1e0DhzOFZVkTv71zff4Ksv+W5CmeL4VbU3Yu6fYoTfhm00+y0IAB6pDpTdOi1WVvUo9jmANPxfJ/mbrmumxLf2WWzGY2RPGuVlb1Jf6a3FuWRjwtj/ACRzuRi6T2j0rMadh2IIk9Qb+EZkMxzNldmfJ1velp/ZXnS6XVdOXzJs5nYrGoiFoSQAWSAAAAAJNNwldleCvE8lJ7j9Gfw6VfkwrlJRTfuamOXi1yjSrYJ9ktmXkzOusQrL0ex4+Tvnj4c51x29a+jnm8rTi7jH12fCKHLzr8uX6ktR9orseGHBaZi0+jW3mIAOisAAAAAAAAkAACAAAAAAAAAAP//Z"},{n:"新潟県",r:"chubu",a:["新潟県", "新潟", "にいがたけん", "にいがた"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAQFBgECA//EACwQAAICAgEDAgUDBQAAAAAAAAABAgMEEQUSITETQSIjUWFxBjJCFDNSscH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAAeEQACAwADAQEBAAAAAAAAAAAAAQIDEQQSITETMv/aAAwDAQACEQMRAD8AyQAAAAAAAAAAAB1JvwmyXGzGjx0oOHVkSfnXhE79P07lba18OunuZyn1i5MjSmOGn5XFrlhWSrqj1/VR7mZaaemtCuxWLUE9OAA0JAAAABN4zCeZkJNfLj3k/wDhDaitYJ3D8dGVbyL4pr+Kf+you6fXn0ft6nr8GuyITWLOFMV1dOooyeVjzxbnVY05Jb7HPTZ3bbKr6fEAHSWOmr4qj0MCtNfE1tmbwcd5OVCteG9v8GwilGKS9jj5UvFEqzvt3KH9QVQXpWRST3p6JnOXSpwtQk4uctbRmpSlJ7k2/wAsrxq3/ehI8gA7iwAAALXicuyMHi0xSsnLam/CRVErDzZ4cpSrjFuS1trwUnHtHCGahz/psXqvmn0ru/qZTLveTkztf8n2/B6yc6/KfzZ7X+K8Eczqq6a39CQS29Is8bhL7q1OclWn7NdyVwuBB1rJsW5P9qfsXRldyOr6xIbImFx9WFH4Nub8yZMOA4pScnrIKvnq52YkXBb6ZbZmzSczn+hV6NbXXNd/sjOHo8fenpZHAAdBIAAAAAAPti0Syb41QXdvv9kfI0/D4axsZTlHVs+7MrbPzjpDZOqgqq4witKK0egDym9KgPenryQsjlcbHtlXY5dUfKSKfJ5nIndJ0z6K/ZaNoUTkCHmSsll2O39/U9nwPdk5Wzc5vcpPbZ4PTXiLgAEgAEinDyL/AO3VJr660iG0voI56hCU5KME3J+Ei0q4G+S3ZOMPx3LfC46jDW4rqn7yZjPkQivPSNIfG8PGrVuStz8qPsi4+wB507JTesqc8A6cbSW29FAZfmlrkp/hFeaDnsapUeuo6s2lv6mfPWpkpQWFkAAakgAAH0qslTYpw1tfVbNbhXK/ErsWu676McWODycsPHsrUXJy7x+xhfX3j59IaL5Z+PLIdCn8xPWtEltLyY6nJsov9aDXX37tHvJ5DIyZJzm1peI9jF8X3xkYT+X5G2OT6VE3FQ8te7J/DWytwk7J9Um35fczDe3tn3w75UZMJKbjHqXV37aNp0pw6oYbDfZsy2fyN997Tl0xhLso/Y++Vzd0+uFSjGL7KXvoqvJSilw9kEi1zuUrysGNXRLr7Nv2TKo4DojFRWIlLAACxIAAAAAAAAAAAAAAAAAAAAAAAB//2Q=="},{n:"富山県",r:"chubu",a:["富山県", "富山", "とやまけん", "とやま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EAC0QAAICAQMDAgUDBQAAAAAAAAABAgMRBAUxEiFBE1EiMmFxoRSBkRUjQlJi/8QAGQEBAQADAQAAAAAAAAAAAAAAAAECBAUD/8QAHxEBAQACAgIDAQAAAAAAAAAAAAECERIxAwQhMkFC/9oADAMBAAIRAxEAPwCpAAAD1CErJqME3J8JEgtmvaTc4L357EuUnaWyI0Gy6p03Srby4vGUayqAHTptHdqe9axFf5PglsnY5jJM0bHlJ2Tk/dJYO6O06eMGvThnGDxy8+E/WPJVwd+47e9I1KOXBvz4OA9pZlNxlLsABQNlMVO6EWm05JNI1nZtlbs1sHjtD4mS3U2l6WLTaSqME4wUV4wjZqm69O3FceDbCPTCK9kLYKytxOVz3lusNfClTnKc5Sk8yk8s8klrdrsqm5Uxco5+XHdEf0S6unpeV4wdTHKWbjOXbBZNlodemi5L5vi/kiNHt1uomnOLjDznl/Ys9MPTrUTW9nOTHjEt29hMMdKOeiO3nTu7TPp7tfEv2KyXW2CsrccclS19H6fVSgliL7xX0Oh62e8eKxzAA22QTew1RalN923jH0RCEzsDfXNeMo8vN9Kxy6T4AOSjDipLEllHj0Ie35NgMplZ0aYjCMe8UkeuAYb7E7DyGExggFd31/3a1jHJYiu77JO2tJ+/Y2vV+5+okGQdFmwTOwL4pvD5RDk/sEMUOXvJs8fNdYVjl0mcAZPOO5ykZH2BjjPcDI8GDJQMNvJkcEGu22NUHKT4KtuOojqdT1wz0pYXbBIb5qk4qqL7y7v7EIdL1/HxnKrJ+gANlkyWnaYeno4J4z0r89yrFq22xfpINyXyo1vZ3wY5O3wMmiWrqg8SaWOctI2QtjOHWn8Jz7hlPmxNvb7LL4Ijc9z9B9FeHJ+Pb7nndN0dU/Tqw5ec8IgpScm3Jtt8tm54fB/WRJtKaXeJxnFXJY/2Xj9iX/qOnUU/Uh3/AOkVIye2fgwyXitle4UWNKM4vPGHye9TqI16dzz2xlv6FQTaeVyjpv112oqVc2sLlryed9ablhqtV9rvulZLmT/g1AG2yAAAOiGsvrp9KE8R/JzgmtjMm5PLbb92d2n3S2mn0nFSS4bZwAWS9prb3ZOVtkpzeZSeWeACqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/2Q=="},{n:"石川県",r:"chubu",a:["石川県", "石川", "いしかわけん", "いしかわ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EACsQAAICAQMDAwMEAwAAAAAAAAABAgMEBREhEjFBExRhIkJRBjJxsSUz0f/EABkBAQEBAQEBAAAAAAAAAAAAAAACBAEFA//EAB8RAQEAAwADAAMBAAAAAAAAAAABAgMRBBIxEyEiQf/aAAwDAQACEQMRAD8AqQAAAAADJJ6Zpfu4Sna3GLX0/wDScspjO1y3iLPUYynLpim2/CRPQ0CpS+qyTRI0YWPjpenBL5Phl5OE+ftzqEw9FsuTle3BbcJdzizcSeHd0T535T/JYtUyrcSjrqin+d/BWsnJtyrOu2W7XC+DunLPP+r8J1pABoUAAAAAAAA249fq3wrfaUki4U1xqqjCK2SRTIScJKUe6e6LdgZDycSFjWza5MflS8l/xNdHC8mrKvWNRK2X2ojdXWXLIh7Xr2S56SNzbc5VKvK6lB/C5Plr0e3L1xvydZ9eiVTp3Ulty+xEgG/HCYzkVJwABToAAAAAAADJZtDTWnRb8t/2VktelR6NPqT443M3lX+E11tpLd8Ihv1BbF11wT3be5zarn3e4sphZ9C/Hci22+7bJ06PWzK0kYABrUAAAAAAAAAHqEJTkoxW7b2SA3YeLZl3KEE9vuf4Ra9vRxtor9sTTpmGsTGSaXW+ZM6bv9Uv4PO3bffKSfEW9Uy2bttlOXeT3PB6nzNtdtzyeisAAAAAAAAAAAm9Dwd5e4sXH27/ANnLpene7l1zkvTT7b8sssIRrgoxWyRk8jb6z1n1Nr2aMyxVYlk34ib0cWrL/H2/wYtc7nI4qhgyYPYWAAAAAAAAAADt0zN9nkbyW8JcP4LTGSlBS8MpJ0e9yVBRV09l25M+3R+S9jli4+DXa4+nLq7beSBx9ctg4xtinFcNrue9W1KN2PCFE+Jfu2fK+DNPHzmUieIm9xd03Wto9T2RrAPRWAAAAAAAAAAAAABkADAAAAAAAAAAA//Z"},{n:"福井県",r:"chubu",a:["福井県", "福井", "ふくいけん", "ふくい"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAgMEAf/EAC8QAAICAgECBQEGBwAAAAAAAAABAgMEEQUSIRMUMUFRYQYiMnGRwRUzNEKBodH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIEAwX/xAAfEQEBAQACAgMBAQAAAAAAAAAAAQIDEQQSITFRIkH/2gAMAwEAAhEDEQA/AKkAAAAAAEjhcVbktSn9yD7/AFZGtTM7p304Y1zmm4xbUe7aXoYFwpw6qKXXXFFbz8SeNfJuOoSe00uy+hy4+bO7ZESuMAHZIAAAAAAAAAAPS4YX9JXtJPS2v8FTx6ndfCtf3MuFUeiuMV7Ix+VfiRWthycjieco8NPT+TqHsYs6ub3EIOfA9NUmrJOWu3oRluBk1Q651vS9ddy3rZ5KKmtSXY058rU+zuqQCZ5rBrpirKoabf3ten6EMbsam53FpewAFkgAAAACT4Tw/Nt2PT12/csqe+5SE3F7T00WXiM7zNXRP8cfX/pj8njt/qK1JD2A2vQwIB7g8fsSNeRRHIplCS2mtFWzcSeJd0S24v0fyWuy+uqLcpJJFc5fMryrY+H3Ud9zZ41131/hPtGgA3LgNuPj2ZNnRUtv1e/YwnCVc5QktSi9MdjEzrrlbYoQW5SekZ04t163VW5Je5M8Px8q5O26Opey+EU3yTE7Ra4LuIyK1Fx1Pa9uxKcRgSxoudn4pf6JM9fZbZg35GtZ9VfljKUE9OSTK/yOdfVmyjXPSSXbRjy+W5ZuqpOLgtNp+5HW2ztn12ScpfLNHDw+vzUyOh8jlOW/Fa/JIfxLL1rxX+iOQGj1z+J6jbZfbb/MslL82azwFkgAAl/s/GMr7G/hI6s7hldep1y6dv73b1Inj8vymQptbi+zLPRk1XwUoTT2Y+a7xv2ypfsxseGPUoQilo3Da1+5yZXI0Y2lOXf49THJrdGrlOQeGo9C3Jv0Iu/m77I9MIqH13s5+RzPOXqai4xS0kzkPR4+HOczufKZP0bbe29tngB3WAAAAAAAADZVdZTLqrm4v6GsAdsuUypQ6fE19Uu5ySk5ScpNtv3ZiCJJPo6AASAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9k="},{n:"静岡県",r:"chubu",a:["静岡県", "静岡", "しずおかけん", "しずおか"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAgQFA//EAC8QAAICAgEDAQUHBQAAAAAAAAABAgMEEQUSITFREyIyQWEGFEJSgaGxFSMlccH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIEAwX/xAAeEQEBAAICAwEBAAAAAAAAAAAAAQIRAwQSITEiYf/aAAwDAQACEQMRAD8AqQAAAAACTpWcU44MciNn4dtMrcpPqNuYCSCyQAAAAAAAAAAACQCW3pFqup/xTrj+TX7HD4iiu/LSteunul6lhzvdwbddtRf8GTny/WOKtVAgk2+MxoZWV0WfD0tmq3U3VmmSbmTxt9N/RGDmn4aJjxWXJb9nr9SPPHW9o3GiD1uoson02xaf8nkWSAAAAAJN7D4u/Je2uiHq15PPjVGWbBSrU0/k14+pbIpJaS0ZufmvH6itrWxOPoxO8I+96vuz3yKVfTKuT0pdmZ7BgueVvlahXOX4+GKoTpjqPhkcCt5zfpH/AKWC+iu+p12LcWeONx9OLY51LpbXc0znl4/HL6b9abTSb20PBj7SC7dS2ZJp+GZNUc3m6lPBlJR7x77KyXLMp9vizrXlrRU8jHtxpqNsdN+Pqeh1st46THiADUsGUYuUlGK229Ig3uP463Jmp/BBNPbXkjLKYzdK63Fcb91XtLNOx/sdMiK6YpN7aJPIzzueW6oDfcAoBzeWz1j09Fcl7SXj6GfL5E6MNyrlqTeisSlKcnKTbb+bNnX4fL91Mm2SnbOztKcpyfr3Z3uMxMyC6rbmov8AC+5waJOF9cl5UkXOHeCf0OvZzuM1Csiq8w2+Qn1ei0Wor/2h6FbXqK6u+2cOrdZ6J9cYAHorN7iaa7s1QtW1raR38jMpwpQq6XuXZJIrWFesfKhY96T769DdzuTqypVtVy3CSlvxsz8nHc85v4rZ7WOMtxT8bJOPRztDilZGUdfQyyecqreql7R/TwY7wZ71pDrHnfbCipzm9JHGr+0Hf+5T2+j2ZZ3J0ZOBOMH777dL8kzr5zKbnoczOzJ5drbbUE+0TVBB6Ukk1F3rj6+8V78dS/kuUPhj/opdc+iyM/ytMsv9XxY0KXXt6+H5mXs4ZZa0rW1l5VeLU5zevQqmXkzyr3ZP9F6IyzcyzMtc5tqPyj6GsdOHhnHP6mQAB3SAAAAAAAAAAASQAAAAAAAAAAAAAAAAAAAAAAAAAP/Z"},{n:"愛知県",r:"chubu",a:["愛知県", "愛知", "あいちけん", "あいち"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAgQFA//EAC8QAAIBAwMDAwIEBwAAAAAAAAABAgMEEQUhMRJBcSJRYROxIzI00UJigZGhweH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAAfEQEBAAICAwEBAQAAAAAAAAAAAQIRAyEEEjETMlH/2gAMAwEAAhEDEQA/AKkASBBJsW1nVuZeiOI95Pg71DS6dG3celSbW7a3Znny44fUW6VgHvdUHb3EqfZceDwNJdpAAAAAAAAAAAOxpFhSr03Uqxy87Z4OQWnSKfRZ09uYp/7MOfK44dK5NynShBJRS2MmSR/g8y236hzNU05XFPrgvWuP2OVLSLmMcrpb7rJaGOeTow8jLGaO1KqU5U5uE04yXKZiWu606lctdUePnDPOOjWu3oWV8s6Z5OGu0+yrgst7pdKVBxo04xk+JdPBrUdB2zVnJ+Ni858LNns4YO1daIorNGWPhvKOPOEqc3CSw08NF8c8c5uJl2xABdKS4WcVGgkuyX2KcdKw1SpbuMKjzBbZ7ow5+O546itizgwp1FUhlPyZZPMs11UJIwOSdiAQA/oAIfOxOSJSUY5fAGM5KEG3/YqV/OFS8qSp/lzz7nT1TU1iVKjL1cZXb/pxD0fH47jN1M/1AAOpYJIJAtunRxaQX8q+xtGtp36OHthfY93UgpYct0eRyS3OqM/AIUlLPS8gzEgjqjnGVkZAl8HlWx9Npyw2edzeUrem5Skl8lcvNRq3MpJNxpvt3fk6OLhyyuz61auPqyw8rLwzAA9NcAAAAAWDR7+DpqjPaUVjyiNdTUI1YTaafZ85OFGTjJSi8Nbpo9qt5WrUlTqTzFPPyzD8tZ+8V1237LWXRp9NZSk1/FzkXGuVJS/Bjhe8v2MLTS/rWrq1G02vTjsTS0SrNrqml74WSLOLdtR0afqFapexjVllS4WMYZYuY+Tm2+lUbaam36l7vJv/AFqcUlk5uazOz0R0rOqqSvGm21hNJ9jROnrThK5hKEk8p5343OYd2H8xefAAF0gAAAAASuSABYKGs20KSjhx8xMKuv8AanCT87HCBj+OG96V9Y3K2pXNZvM+le0djVc5N5cm35MQaySfFtAAJAAAAAAAAAAAAAAAAAAAAAAAAH//2Q=="},{n:"岐阜県",r:"chubu",a:["岐阜県", "岐阜", "ぎふけん", "ぎふ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQIDBP/EACwQAAICAgIBAwIEBwAAAAAAAAABAgMEEQUhMRJBURNxMlJhkRQVIiNTYqH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAAfEQEAAwEAAgIDAAAAAAAAAAAAAQIRAwQSEzEhIlH/2gAMAwEAAhEDEQA/AKkAAAAAA9VWBk3RjKFe4y8PZvkcZkY8FKST29aiV9q7mo2HkjFzkoxW2+kj3S4fKjUp6i3+UleN4yGPFWWJSsa/Ykzl6eTk5VGqV9Oe2vRLrz0ataLr9KH5UR3JcXHIi7KklYv+lqeTW05P4NVoG04Srm4TWpJ6aNTqWAAAAAAyYN6oO2yMI+ZPQE1wFlr9UG91x8b9ialGMvxLZxxMeGNRGEUlpHc8rreLX2FBAIGIHLLuWPjTs34R1Ivnq5yxPVFvUXtr5RpyrFrxEiv22SutlZLzJ7ZzAPXXAAAAMgYOlNjqtjYltxezQAXLFvhkURnB72jqQXBV5EbW2pKp/PyTp5PakUtkKAHQbSTb8IyAheczfTH+Hrfb/F9je/nK4SnCEHLXW14IK62V1srJvuTO7hwmJ9rJiHMAHasAADK7LNTxWK6IeqtN68lZLBwufO/dNr213sw7+3rtVZev+V4f+GP7G1fHYtb3GqO/seoHn/Jf+oYSUVpLRkAzGTEkmmn2gPYCKz+IqtjKdKUJ/p7ldacW0/KLvrfRXeY490yd8HuMn2teP1O/x+u/raUxKJAB2LAAAHu4iz6efH/ZaPCdsWXoyqpfEkVtGxMIn6XH3MmI9xi18Gf1fseOqGTy5WfRjR/rmt+yImvmJ2Z0HLUat67Nacb2jRPgRacU14YMgOOXUr8adcvDXsdzy5+SsXGlN9vXSLU2bRgqUouMnF+U9M1N7JuyyU5eZPbND2FwAADaDSmm/G+zUAWejlceyUKoNuT6XR7b5KNE5PxopsZOLTT014ZMw5NX8dbCxpWRj7+/2OPp48RMTVSYxDTk5ycm22/kwDB2LvfTy2TTSq4uL17slMHma7YenIahNe7fTK4DK3GlvuEYtUuXw4p/3E9fBEcvnwy5wjU24R7f3I0wRThWk7BgADZIAAAAAAAAAAAAAAAAAAAAA//Z"},{n:"三重県",r:"kinki",a:["三重県", "三重", "みえけん", "みえ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAE8DASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAwQFAv/EACUQAAICAgICAQUBAQAAAAAAAAABAgMEEQUxEiFREyJBQnEUUv/EABkBAQADAQEAAAAAAAAAAAAAAAABAgQDBf/EAB4RAQEAAwACAwEAAAAAAAAAAAABAgMREjEEEyFB/9oADAMBAAIRAxEAPwCpAAAAAMlNUrrY1x7k9HVu4KUKpTja5NLaWuzmYk5V5VcovT8ki4x9wW/e0Zt+zLXZxWqT0Qd7leLcm7sePv8AaK/JwpJxbTWmu0zthnM52Jl6gAF0gAAEmXFxp5Vyrr1t/JaKsGtY8a7oqbS1to5bNuOv2i1weHxv9GYm1uMPb/v4LR0tGKjFpxk1VBR37ehlWOnGnNLbit6MG3Z9uX4q1uR5GGJDUdSm+kVvJveTc7JRjFvvxPN1srrHOb3JmM36tU1xaQAB1SAADa4+6dGXB1pNt+Oi3Lbim+ynYl0aMmFsouSi+kWXG5PHypKMJak/1Zj+VhbyyK1uGDOhKeHbGK9uL0bBD01pmLG8vUKQ1p6ZBYszhYXTdlUvCT9v4ORlcffit+cNxX7Lo9XDbjn6q3WoADokAAGWiv6t8K968nrZYMXh68e2Nqsk5Lor1M/p2wn/AMtMuVcvKuMvlGX5OeWMnFa9D0PSPE7YQW5SSX9PPkt9IezV5GSjg2trf2sxXcvi1fv5v4j7NDkOWpyMWVVcZbl+Wujvr05+UvBxiCSD01wAlJt6S2wPVa8rIr5aRb3ZGjGUmnpLpHNwuHqePCdyas776Ou0ow09aS/Jg37McrJP4pb1V8vlMi61uMpVx68Uac7Z2Pc5yl/XszZ8vPNte0/u16NY24ySfkWiSACyQAADrcEqv9E3Y4+WvtTOSeoycZKUXpr2mVzx8sbEVdW1Fbb0kV/luSlbZ9KibUI+m1+SLeXlZgfT6tb02vg5Rn06PG9yRIEAGpYAAAAAAAAAAAAAAAAAAH//2Q=="},{n:"滋賀県",r:"kinki",a:["滋賀県", "滋賀", "しがけん", "しが"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEFBgQDAv/EADAQAAICAgEDAgIIBwAAAAAAAAABAgMEEQUSITFBYRMiBhQyUXGhsdE0QlJygZHB/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECBAMF/8QAIREBAAICAgICAwAAAAAAAAAAAAECERIEMQMhFEETUYH/2gAMAwEAAhEDEQA/AMkAAAAAAEpbfYD1rx7bYSnXByjHy0eTTT001+JquNxlTiRjJJvXf8Sc3j68muS6Upa7PXdGb5FYtrKuzJg9ciiWPc65+V93qeRpWAAAAAAAACSDpwKvi5lcWm1vb0RM4jI66+GtsoU+rUmvsuPg68PheicZ2vqae0taRcVx6YJHNl59WNDcpd/1MH5/JecVUzLqilGKS9CSu4vN+tKbaa+bWiw2Z70mtsSMzzcHHMT9HH9CtL36QVpxhP1T1/soj1PFOaRK0dAAOiQAACSABc8bxUbYxtsammk0l4X7l1XjVVrUYpf4Kbg8vTdMn47r8C+2edyLXi2JU+/aDMczFrMTfrE0l10aYOUmte/oZrk8uOZbH4cfs77/AHluLE5z9EdnG56w3JSi3GT3tehosXJjk19cfHozO4nF3XyTmuiH5mixcdY9SgvCWtFuTp/Se/Tk5qHXhyet6W/zM0azktfU7N/0v9DJnTjTmiaoABpWAAAAAHRgxcs2pR89WzXVrUIr2MrxS3nQ9k3+Rpsm5UY7k+2lsxcnM2isKT2pOdtm7ow2+lrbX39z24jjkkrbo/M+63/KdmLjfGirciMet+3j2O+MYxWo9it/NrXSp9IjFRWktH0PUaMYqOcyeih1rzP5f3M6aTnYReK3rutMzZ6nHxpGE1AAd1gAAAAB3cT/AB0f7WXnI1zuUIprock5e6RmKrJ02Kdb1JeGa3DsV+NGTW00mZfPmsxdS3b2qXTWkfQDel3Z58+5E7IZHnwxOXTFtjAqudyFHHda8y7fuZ07OSyPj5ctPcY9l/04z1vFTSsQtHQADokAAAAACxxOVsxqo19G1H13orgRNYtGJRMZavj8+OXDe9P1T8o9MvIqqpbnJJIytF86LFOt6YvyLMifVbLft6IzfGjfMdI1dS5bJjJtNNb7Jo+ruXush0xio9vO9lcDvpX9JxCSAC6QAAAAAAAAAAAAAAAAAAAAAAAH/9k="},{n:"京都府",r:"kinki",a:["京都府", "京都", "きょうとふ", "きょうと"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAQEBAQEBAAAAAAAAAAAAAAYEBQMBAv/EACgQAAICAgEDAgcBAQAAAAAAAAABAgMEEQUSITFBURMiMlJhcYGhwf/EABkBAQADAQEAAAAAAAAAAAAAAAABAgQDBf/EAB8RAQEAAwADAAMBAAAAAAAAAAABAgMRBCExEiJBUf/aAAwDAQACEQMRAD8AkgDZjcdfk1qcOnpb13ZFsnujGe1WLdfFyrrckvU6mLwcupSve19q8HaqphVBRhFJL8GfZ5GOPz2r3/EbOEq5OM4uMl5TPyVmZh03VPriiVktSaXdJnTVsmydiZevyADqkAAAAAAAB9KTgpxeGo77ra1/SaNGJl2YlnXX335TOe3D88eIs6sG0vLSBNV8nfdl19clGDlpxS8lJFvpj+jztmq6+dVczm75046Vb029bJ+uqdsumuLk/wAFjZVC1anHZ8rx6q18sEv4dde/HDHnCeknlYssXoU5JykttL0M50ucTWYt7+n/AKc03YXuMq0+AALJAAAAAA9KYfEuhD7mkeZ6UWfCvhZrfS09Cjv18JSnGacvR/UdSK6YpeyMuFn05MemEu69zW5Rj5aR5Wy528yUBsefAOIx52BDMj37SXh+xwL+LyaZPUHNe8Sr9Q1vykaNe/LD0I94d6qlZKtxjHy32PAsraYW1Sh0rTXgk8qiWPfKEk9b7P3Rs1bpsWleAAO6QAAAAB6U3TosU65akj2nyGRZNSlY+z3pdkZQRyU4qaOUxnXFO2O/3o2V3QtW4PaIsoeDqtrpTlJdEvmUfYx7tGOONyilnHWHk+gwj5om+dnvLivRLf8ApSkpyz3nz/CRr8WftUz6wgA9BYAAAAAAAANWJnXYkvke4/azKCLJZyiswuSqyo9nqXqn5RtImuyVU1ODcZLw0dDG5a5Xx+NJOG9PS1r8mPZ4v9xV4piZ5rGnXk/Ff0y7foo65qcOpMx8rizy8for1vaOOjL8M+VHf6lj4a8rAuxEpWJOL9UZT0pZfcXfAASAAAAAAAAAAAouCyHOjok18r1/PQ6xGUZFuPLqql0t+fya1zGUoa+Xfvox7fHuWXYryqPIqhdU4zSa16knmVwpyrK6/pi+xpfMZLhKL6e/rowSbk2222/LZ0068tf2klfAAaFgAAAAAAAAAAAAAAAAAAf/2Q=="},{n:"大阪府",r:"kinki",a:["大阪府", "大阪", "おおさかふ", "おおさか"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAQFAQMGAv/EACsQAAIBAwMDAgUFAAAAAAAAAAABAgMEEQUSMSFBUSJhM2JxgaEyQpHB0f/EABkBAQADAQEAAAAAAAAAAAAAAAABAgMFBP/EABwRAQEBAAMBAQEAAAAAAAAAAAABAgMRMSESMv/aAAwDAQACEQMRAD8A5IAAAAB7p05VaihBZk3hI9V7erbyxVjjPD8m2wuIW1ffOO5Yxldi+xQvaeFtkmu3D/wy3u5vnxW3quXBYXmmVKGZ0/VBdu6IBpNSzuJl7YBkwSkAAAAAAAAAAAsNJryhcqmn6Z9vcrydpMc3mfEWV3/N7RfHTyhGrBNrsR5WNLHSMc46elEqK9KXhGcHJm9Z8qnTk9QtXb1m4xapy49vYhnV6haxr0ZR43fhnLTi4ScZcp4Z0+Lk/eVpXkAGqwAAAAAAAAXWhU01KXdyx9ilOg0JJ0FhfueTLmvWKrrxcjgxlhvCzk5KFNq9/KklCn0lLv4RQk7WJZveF0ivuQDr8WZnM6TnwABosAAAAAAAAydLosNlrT94t/k5ovdCnJ09rXSMsJ+TDnneKrpdnip+iX0PZ4rfCkczPqK5TUpbr6ph8YREN9407urjjczQdnPi08AASkAAAAAACws9MqXG2U8xg+EuWRdTM7qLeka0t5XNdQXHMn4R1Npbxo04pLGFhI8WtjTt44UUv7+pL7HP5+b9fIr6yjXW+FI95wuTVWrwjCXVcdc8HnzLb8K5O8TV3V3Jp7nyaCVqNWFa7lKm8rCWfJFOxnxaeAAJSAAAbre3qXNTZTSzjLyaSVYXKtrjdLO1rDwRe+viKt7TR6dLE6nqfzcfwWUXSpLnL9ikra238KDfvJkGpf3NRvNVxT7R6HkvFvk/qq9V0NzqNGj0lNRfjuVlTXHn0U5NfNIqG23lvLMGueDGU/lZ1NZrTXphFe7eSHWuq1fpUm2vHY0A1mczyJ6gACyQAAAAAAAAAAAAAAAAAAAAAAAH/9k="},{n:"兵庫県",r:"kinki",a:["兵庫県", "兵庫", "ひょうごけん", "ひょうご"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAFIDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EACsQAAICAgEDBAAFBQAAAAAAAAABAgMEESEFEjETIkFRBjJScYEUFUJhof/EABkBAQEBAQEBAAAAAAAAAAAAAAACAQQFA//EAB4RAQEBAQEAAwEBAQAAAAAAAAABAhEDBBIxIRNB/9oADAMBAAIRAxEAPwCpAAD1GEpvUIuT/wBIkq+iZFlal3Ri38P4JDodkLMXtaXdDjwShx+vyNZv1kT2q3/YsnfmOv5OTMxZYdyrlJSbW+EW/RE9U6ZPKujZU1t8Pf0Z5fIutc0dV0Hfn9OeFCDc+5y8rRwHZNTU7FAANAAAAAB2dOzXh39zW4S4kWuuanXGUfDKZTTO+xQrjuTLfi1unGhW3txWji+VM/y/9TW015F0aKpWT4jHybTTk0f1NEqnJpSWto4887OsQfV86jLphGp7kpbfBEEhf0rIrv8ATri5r4l4OXIx7MazstWpa2er5/WTmaqcaQAfRoAABlLb0jB0YFfq5tUdcd22ZbydFk6fh141EdR9zW239nYEkkl9DyePrV1e1AH4G+ASHnwcuVgUZc1K2LbXg6gVnVzewVrq3To4jjOpPsfD58EYWDrtEpVqcVOWnt6fC/ggD1PHV1iWqjAAPq0JToLqWY+9+7XtIs912SqmpwepJ7TJ1n7ZsZV1BFU9bx1TF2tqeuUkeLuv1rimty/fg83/AA9O84lMAiMbrtc+Lo9j/wCEnVfXdFSrmpJ/TI35ax+wbAG9GqzJpr/PZFESW/g2TScGnzwU3IjGORZGH5VJpFsnkwni2WVTUkk+UU+TcpNvy+Tu+LLO9bGAAdigAAAABk3Y0742pY7l3P4Xya665WzUIRcpPwiydP6dDDq9SfNmt7+j5+npMT+stRGVnZyfpWz7Gv0nDKTk9ybb+2bcy31su2e9py4ZoKzJJ+EduHlqnGvql/nH2/ucZgGySN4AA0AAAAAE1+H64Sssm1uS0kS+ZVO7FnXCXa2vJAdFyYY+TL1ZKMZLyzrz+tpxlXjcv9f0cXp57169ib+oScXCbi/KemeTLbbbflmDtUAAAAAAAAAAAZAAwAAAAAAAD//Z"},{n:"奈良県",r:"kinki",a:["奈良県", "奈良", "ならけん", "なら"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEEBQYCA//EAC8QAAIBAwIDBQcFAAAAAAAAAAABAgMEEQUhEjFBEyJRYZEGFDNCcYGxIzI0ocH/xAAZAQEBAQEBAQAAAAAAAAAAAAAAAgEFAwT/xAAfEQEBAQADAAIDAQAAAAAAAAAAAQIDETESIQQiUUH/2gAMAwEAAhEDEQA/AOSAAA90qc6tRQprMnyR4NLREndSys93/SdXqWsv1Hm+sFbWtOazxcpZZnnY3VrC5p9nJLBmVNBjnuTkl6nhx/kZs/asl/rBJNyWgRS2nP8AplinpNKNq4TinjfLW5d58f0+Tmgfa6o+73EqXFxJcmfE9vVAAAAAAAABsaBHNao/oY5v+z8f0pPPOT/B5c16xWa8bJIY6HJSI+dd4pvzPfQ8VaaqwcXyZWeu/srj7io6tec380mz5G7X0NbulJp+qMq7tKlpNRnhp8mjq45M68qpYrgA9GgAAAAAbvs/UShOOVniMI1tBb94mvJfk8uad4rNeOiwSCDkpSOSzyB4rfDkbJ3egdWC+ZGHrzhOMJKSzxcuuCjdXleVapFVZKPE0knhYKjbfN5OjxcHwvy7bJUAA+lQAAAAAF/SrmFtcvtJYjJfbJQL9jps7uDnxcKzttnJO+vj+zL46eFSNRZiz0VrG2drRVNvKSxl9Sycnck11EoIkuKDXkegSOS1GmqV7NJNJ7lQ0dacXdxxz4d/UzjsYveYqeAAKaAAAAAPtb0J3FRQgs+L8DrLSkqNGMUsbYMHR7mnSm6U0syeU318jo4tSjlcmfD+Vq+f4i+pARJ8QHmX7XjwJlJQjl9Ck9Tt3Jw7SGfqXnGteQc/qf8AOqb55fbYqFnUJxqXlSUHmPiVjr58ip4AA1oAAAAAk6PRatarQTnJNbr7HOG7pd9bULaMXKMZJbp7bnjzy3HUidNohtJZbwijLV7ZL4kfUr19Yt6lOSUnnphM+DPBu37jE6pqMadN06cu++i6ebOeDbby3lkHSxiYnUVJ0AAtoAAAAAAAASAAIAAAAAAAAAAAAD//2Q=="},{n:"和歌山県",r:"kinki",a:["和歌山県", "和歌山", "わかやまけん", "わかやま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEFBgQCA//EAC0QAAICAQMDAwIFBQAAAAAAAAABAgMRBAUhEjFBE1FxIiMUMjNhgWKRscHR/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECBAMF/8QAHxEBAAMAAwACAwAAAAAAAAAAAAECEQMEMRIhEyJB/9oADAMBAAIRAxEAPwDJAAAAT3AgHZp9u1Gow4x6YvzI7Y7DNr6rH/ESluStfZRsKY9OLSTaaT8mi0+yU1vNic3/AFM5d+goQrjHhKT4/gpXmra3xhGqUAHZYAAAAAAABabZoKNVDqnJuSeHHOEXVG30UflhHPvgzeh1L0uoUuel8SRrKp9cFJGLsTes/U/Sk+pjBR7LBPYkGHRBzazR16mH3FnHJ95Pog2Z7V7vb684046U8ZfOTvw0tadqeq/U1qrUWVrOIywsnyPdk5WWSnN5lJ5Z4PUhcAAAAACSCQL/AEW0VdMLJfVLvy+P7FvGChFRXZFTs2pvsqUZRzFcKXuXGTzOebfLJlQDIBnFZu2ulRV0xi8vhPwjNmx1OnhfW4Sinnj5MtrtN+F1Dgnld18Ho9a1ZrkephzAA1LAAAAAASu/JAA1m3+hGiPpNYxxydngxlV9tL+1ZKPwy023dZuxVXPPU+Jf9MPL15nbRKmYv/AITTSaJMQPiLZmtw02pv1cpRqk44wmaUhqPsuf2O3Fy/jncGThtuqk8en0/LPjfRZp59FiSeM8PJs0kuywV+47dDUwcu0lznyaadnbZKdllwe7a5VWOE1iS7ng2LAAAAAASnh5RAA0u17jG6HTY0pruv8AZZpprK7GKr/Uj8o2VH6SPP7PHFf2hTMewGwZAJIJApt8pqVDsa+tcRM+XG/XdVkK0+2W1/gpz1uGJikamvgADqsAAAAAJTwd+n3fUUpJ4ml78MrwRNYt6jNXVW/PtZW18PJYUbrp7sLrSb8PhmVJONuClv4j4tqrIS84+Tk3DWx0tDaabfCWe5mq9VfVxC2aXtk8222XS6rJOT/c516sRbZkwutnda7JvMmfMA1rAAAAAAAAAAAAAAAAAAAAAD//2Q=="},{n:"鳥取県",r:"chugoku",a:["鳥取県", "鳥取", "とっとりけん", "とっとり"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABUAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EACoQAAIBAwMCBQQDAAAAAAAAAAABAgMEEQUSITFRFCJBYXETMoGRQnLR/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECBAMF/8QAIBEBAQACAgICAwAAAAAAAAAAAAECEQMhBDESQSJRYf/aAAwDAQACEQMRAD8AqQAAAAAAAAAAAAAAAAAAAG23hCpWjCrJxi+MoDWddtp1e5WYx2r0cvUmrfSLaCjLG7183JIQjGCxFJGTPyZOsVdqncafcUH5oOS7x5OdxkusWvlF1cVLqkzy6NOSw4plZ5f7huqWk28Lk3QtLip9lKb/ABgtit6UXxBZNihGPSKJvlz6huqzT0a5njdtiv2SNDQ6UEnVe9+5Lg45eTnfXSO1R1G38PdyiliL5SOQsOuWkqtNVaccuPbsV83cWfzxlWjAAOiQ6LGk613TillZy/g821vO5q/Tp4zjPLLDpum+E88nmT6nLl5JhP6i1IQW2KXZGTODVcVVRoynJ4SXU8qS5VVidxThNRlJJvpybIyUvteSnXNeVxXlUlnnouyN9pqVe2a5c49m+n5Nt8Xrq9p1VpnOMI5k8Hilc0q7apyTa7MrV7qdW7SjjZH1Wepps7udpV3w5T4a7kTxfx79mquIwRumajK8clKOGvckHJLlvBlzwuF1UDipLDKrqlGNG9koLEXyWSpe0KeU5xylnl4KvfXPirmVT+PRfBr8bHKW79JntzAA2rJHRZbb9f1LQUuhXnb1N9NpSxjlHQ9Uu2sb1+jNzcN5LuK2XayV7yjQjmc0vlkFqWq+KpulTi1HPL7ojZzlUlunJyfds8luPgxw7+zTJgA7rAAA7LC9dnOT27k109z1c6pcXDa3bI9o/wCnEYK/DHe9I1GW23lvLMAFkgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/Z"},{n:"島根県",r:"chugoku",a:["島根県", "島根", "しまねけん", "しまね"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAFkDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAMEAgUGAf/EACkQAAICAgEEAQMEAwAAAAAAAAABAgMEEQUSITFRQRMUYSIjMnEGUrH/xAAYAQEAAwEAAAAAAAAAAAAAAAAAAQIEA//EAB8RAQEAAgICAwEAAAAAAAAAAAABAgMRIQQSIjFhQf/aAAwDAQACEQMRAD8A5IAAAAAAAA9PCfGxbcqzopjtru/wLeO6M8PBtzZSVeko+WzHLxLcO1Qt1traaNjiXWcPZKvKh+ma2nHv3KPIZss25TcVFLskcpllc/xCoADqkAAAAAAAAJab7aG3VNw32eiIAWMnMvylFXS6unx2K4BEknUAAEgAAAAAAEuPXG2+EJzUFJ66n8ARk9WFk2/wpm171o6OjBoxad1VKyevL8syxrMyy392iFVa/O2Zb5HV9Yry0cOFy5LbUY/2ynkUTx7nXZrqXp7OqzMSWV0qN86tf6/Jy2VV9HJsr6urplrfstp23P7JUIANCwAAAB6ALmJxmRlSTUHCHzKRs+H42MYfXvhuT/in8I3GtGTb5PreMVeUePUqKIVptqK1tkjPJzjXBym9Jd22aafPpXtQq6qve+5kx157LbEL+fn1YcGpt9bX6Uvk5WybsslOXmT2y7yudXmzrlXFrpTT2a836Nfpj+rSAAO6QAzqqldbGuC3KT0gMUtvS8nQcZxEa4xuyVuflRfwTYPE1YrU5/uWe34RfsnGutzm0oxXdmHdv5+OCtrLx4Delt6RzGVy2RPJlOmxwh4SK92fk3x6bLpNel2Kzxcr904Xuby3ZYqq7Yyr+VH3+TUHp4bsMZjOImAALJAAALfGVK7PqhJtLe+34KhnXZKqanBuMl4aIs5nEHa/8NV/kFqjjRrUtSlLuvaM8HlKJYsPuL0rNd9mk5LJ+6zJzT3Fdo/0YdOnKbO/4rFQAG9YAAAAAAAAAAAAAAAAAAAAAAAB/9k="},{n:"岡山県",r:"chugoku",a:["岡山県", "岡山", "おかやまけん", "おかやま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEFAgQGA//EAC8QAAICAgEDAQYEBwAAAAAAAAABAgMEESEFEjFRExQiQWGRMkJx0RUzUmKCobH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIDBAX/xAAfEQEBAQEAAgIDAQAAAAAAAAAAAQIRAxIEEyExUUH/2gAMAwEAAhEDEQA/AOSAAAA98Sh5GRGtcJ+X9BbweJB1X8Jx3Qq3Bcff7lbm9FlWu6ht/wBr/cxz58avFfZTklr0/pMrZd2RFqK/L+5ZZHS6JY8owhGL15S8DXmxm8PZy4Ni3CvpTlOt9q/MuUa5rLL+lgEkEgAAABYY3Sr7Zr2i7I/dkXUz+ai3jQOg6JiqFPtJL4pc8/6NjF6VRRy47l6y5ZvKMYrSWji83nlnrlW3rLZABxCOF4JGggPK+KdUuF9jl6sG++xqMHFb8taR1r0+HyYwhGP4UkdHi831ywUtfSKaYd+RNy1zp8Iq8x0O9+7x1D/rN7rt8pZCrUvh1tlSd3j9rPbVTP6AA1WSdT0mz2mHB729I5U6PoVili9m+U2jn+TO4V0tQQSjzEACJQEAkAQYyfbCT+hkavUL1Rizn6Lgvie2pBzObP2mZbLe/iaRrkvkg9efiLgAJA3emZXu2Su5vtlw/p9TSMorckl5bIslnKV2sJd0VJeGTo88dONKTPQ8fU5eKAJ+XJHz2VEkbBGmgJ1ya+bjxyKJRa+RsAtnVzewcXdVKm2Vc1pxZ5lx1uWNKXwvVq8Jen1Kc9fGvbPVpegALJDKEnCcZrzF7MQB2WJbG7HjKPhrZ7aKjoNkpY+m9qLaRcHk+XPruxQIMZ2wrTcpJaFdkbI90TPl50ZbIlJR/E0iSt6lTP3WcnbJaTacX5/UvjM1eWiw74f1I1M/Ohj47e9t+F6nMrIuitK2a/yZhOcpvc5OT9W9nZn4sl7anibLJW2SnN7lJ7ZgAdawAAAAA6DoTUcaUnx8TMc/rLrsddKTa+e+Eyqhm2143sYNRW99y8muYfTLu60rz+va7Mvv/mWNr0XCLboeWux1WP8AD4/QoiTTeJrPqnjpsnrFFPEX3v0XJV5XWbb6pVqCipLTbeytIKZ8OM/4cSQAbJAAAAAAAAAAAAAAAAAAAAAAAAf/2Q=="},{n:"広島県",r:"chugoku",a:["広島県", "広島", "ひろしまけん", "ひろしま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EADAQAAICAQIDBgUDBQAAAAAAAAABAgMRBAUSITETFCIyQVEjQmFxkQYV0SSBobHB/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECBAMF/8QAHhEBAQEBAAMBAQEBAAAAAAAAAAECEQMEMSEiQRL/2gAMAwEAAhEDEQA/AKkAAAAAAAAD1FOTSSy30RLaXZJWVOV0nGT6JehXW85nai3iHBKajZb638Nqa+vI1ftGqxnEfyRPJm/6djgBsupnRY4WLEkay6QAAAAAAMgYPUYuUkoptvkkjBJ7NX8ZynS5L5Z+xXV/5nUW8d217YqUrLVmx/4JboOgPK3u7vaqNgA5it77BR1cWvVf9IssG/abirVy6x6lfPW8Ou4i0+AAOqQyYJbZ9A7Zq+xeFeVP1+pXWpmdqLeN2k2WFumUrXJTfs+glsHPw2tL6pE4kopJLCB519jffxX9Rem2WmpqVnjf1/gkoVxgvDFHoHPXk1r7QwZMMHMAGgB4vhGyqUZpNYKdfFQvsjHopNIuVuezeOuCnahSWos41iXE8o3ep8qZ9agAbVnqK4pJe7Llp4KFMUlhFU0DpWqi7/Kun3LbXKLri4vKwY/av5Irfr0AEYEAAAGQAMeoMhgYKzvdCq1akvnXMsxXv1A/6mH2Zq9W/wB8J9RAAPRXZLXtVnaaGt59F/BUyQ2zXy0tqjJ/Db/Bx82LvPIirQ2orLeDnnraITUXNcTeEskFuO6Tum4UzagvVepHwm4WRn6p5M+PV/O6Ryrqmmk/cGrTTjbRGUXyaNkpKPNvBks5eIZPKtrbaUuZxX66M7O76dqVrT/t9zn/AGm2PHZ3mcZy5trkdc+Kc/u8QknqK1NQ4llmjctZ3ShTSzJvkslatdtWplmxuyEscWTOp1luq4e1a8PTCNOfWksq3ElDf5fPV+GcG4azvlymouKSxhs5AaM+POb2RPAAF0gAAyTu1UaazRuMnGUp+bP+iBPUZyg8xk4v3TKbzdTkqLOpHUW6jbbOxqszW+ccrODmt3DU2+a1pe0eRonZOx5nJyfu3k8EzM/36cbKrZ02KdbxJHRPctVNYdmPsjjBNkv1PGW8vL6mACQAAAAAAAAAAAAAAAAAAAAAAAB//9k="},{n:"山口県",r:"chugoku",a:["山口県", "山口", "やまぐちけん", "やまぐち"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABaAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQIEA//EACgQAAICAgEEAQQCAwAAAAAAAAABAgMEEQUSITFRIiMyQXGBkTOh0f/EABkBAQEAAwEAAAAAAAAAAAAAAAABAgMEBf/EAB0RAQEAAwADAQEAAAAAAAAAAAABAgMRBBIxQSH/2gAMAwEAAhEDEQA/AKkAAAAAAGUm3peQMA7Y8XlSh1dC/Tfc5JRcZOMk015TJLL8OtQAUAAAAAAA7sDjrMyW/tr9+yWzGdo4QSWZxF1E/pJ2Rf8AZHzhKubhNOMl5TJjlMp2JL1gkOIxJ3ZMbHH4Rfn2zy4zGjlZXTNNxS2y01VQph0wSSXbsad+70nJ9S38ZsnGqpyekkio5tyyMqdkVpN9i1Zdbsx5xj5aKndi3Uf5K5RXv8Grxect/SfXiDJIVcXO3BV0Pvb3p+NHZcpPq28RwMtaMFUAAG1cHZOMIrbk9IuGJUqMeEEvC0VTDko5lTk9LqRcI6cYtejj8u3kjGttJrxs5bsDHul1TrTl7aOnwDixyuPyo8qMSnGX04KP6PUeQS229oEfzFEr8XprjuW+xIGdGWGXpl0VOrjch3QjOtqLfd7/AAWeNShj9EUkkvB6aW/Bk2bN1z4fVNy63XlWRaa+T1v0eBYebxqXQ7X8Zx8f8K8ehrz98espQAGxW0XqSfplyoe6YtFMJizmejGhChfLXff4OffruckjGp/8GCF4fkJ2XSruntvumTbODZruu8qBk4c/kIYlXZ7m/C9nFXz8dfOqX8dzLHTnlOyCbHYhpc/UvthJ/wAHiudlK6O4OMN93synj7Kf1Pg0qtjbBSi00zc0Wc/lHhlVQtolGa2n2KfJdMmvTLPzN0qcKXS+77f2Vc9DxZZh1YwADqZAAA2hOVc1KDaku6aO+XMZLr6fin7RHAlxl+pxvZZO2fVZJyl7ZoAVQyYAEjxvJSw5dE9ut/6JmPL4j19RdyqmTTnpwzvanE1yWZjZN9MOvdalubXjRtmX8fPFcU4uSXbp9kEZLNUnJPxPUBgG1kAAAAAAAAAAAAAAAAAAD//Z"},{n:"香川県",r:"shikoku",a:["香川県", "香川", "かがわけん", "かがわ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAECAwQFBv/EACgQAAICAgEEAQMFAQAAAAAAAAABAgMEEQUSITFRQTJxgRMiYZHRI//EABkBAQADAQEAAAAAAAAAAAAAAAABAgQDBf/EACERAQACAQMEAwAAAAAAAAAAAAABAhEDEjEEFCFRE0Fh/9oADAMBAAIRAxEAPwDyQAAAAAAAAAAAkAQAAAAAAAAAAAAAGWimV90a4a2/ZjLVzlXNTg9SXdMD0OLw9MIJzipv3L/DLk8fjRpluuK38qOjQxebcVq5NaXld0/wOQ5eNtLrpbbl2b1rRj26u/zwpiXGfnsQSQbFwAAAC8K52PUIuT/hbAoSbK4/KaT/AEZafs63H8RGtqy19Ul/SOd9StYzKJlzIcXkzin0xW/hvub2Pwafe2TfvXZHcilFJJEmK3U2nhXMtCPEYyWnXD+mVnxOOqmlVF/ZdzobJRz+a/seNyaJY90q5fHh+0Yj1ObxteV3a1L4a8o5GTw9tT/5PrXp9mb6a1bR+pifbmAvOqdb1OEov+UUOywAABv8Tf8Ao5XS9as7fn4NAvW3GyLj9Sa1oiYzGET5ezjGEoqXSvHouYseW6kzKePbnCsIDNfIzKsf65RX3Zhp5Si61QjJN6LRpXmM4Mt7RSy2Feup62YrsuumLcmkl7Zxc/lo5Fcq64tqS1tl9PRtefPBzw7csuqPmWvyiFlUTX1Jr7pnkG9g1drX2na63OTi3XGKWu7OQT5INFa7YwmIwAAskNvj7qaL+u6Lfp+jUBExmMD1GNydN01XU96W9a0TncnVRW1v93xH5f8Ah5eMnF7i2n7Qb29s4dvTOVdrNk5M8q3rn+EvCMUZOElKLaa8NFQaMfSy9lk7JdVknJ+2ygAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//Z"},{n:"愛媛県",r:"shikoku",a:["愛媛県", "愛媛", "えひめけん", "えひめ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEFAwQGAv/EACoQAAICAQMDAwMFAQAAAAAAAAABAgMRBAUSITFBE1FxBhQyIiNCYaEz/8QAGQEBAQADAQAAAAAAAAAAAAAAAAIBAwUE/8QAHhEBAQEAAgMBAQEAAAAAAAAAAAECAxEEEjEhQXH/2gAMAwEAAhEDEQA/AOSAAAAAAC02rbXqZerbF+mu39k61MzusW9KsFvvOgVUldVHEf5JL/SpGNTU7hL2gAFMgPXGWM8Xj3wQBAAAAAAAANvb9I9ZqFDtFdWdXXXGutQikkil+nq3myeOjeMl4c7yd269U36x31xtplCSymuxyv2F8tRKuFcnh45NdDrkFFLqkkRxc145Ywp69hr9Nc5S5+epjl9P/rXG18c9ehcztrgsykkakt30sbOHqL5Lzy81/YdtijSVU0xrjFYiik37TenbC2Kwn0ZZXbvpa45U1J+y6lbuW41avRpR/Ll+LXVF8M5JvukVAAPcsAJAg9QhKyajFZk+yN3R7XfqcSa4Qfl92X2k26jSx/TFOXu+5p5ObOP9Ytetv0y02ljBLr5NkkjBzNaur3UpKvd9wemioVtc3/hZSkoxbfhHJbje79ZOWcpPijf43H7a7v8AD6xW323PNk3L5ZjIB0lgAAAACUm3hLLZe7XtSilbqYrPhPwU1F0tParIqLa90Z7Nz1U3/wBOK9oo18k1qdZ/GL26uPFRxDGF7Elfs052aJSnJybb6v5LA5e8+urEhjsvrpf7klH5Mpo7rplqdM0sKS7fIxJddUam6bnX6DromnN+V4KAmUXGTi+6eDydXGJidRUnQAC2QAAAAAJIAFrpt4lRRXVGpLHRvJ0FUs1xk3lvycztHofd4uWW/wAfk6eUcVNR6dOh4PJmZZJEX6mUkll+Dnt33CVtjprbUY9G0+/9DV7rdwsolHjNPHJexVG3h4PW+2mZEAA9SgAAAAAAAAAAZtNaqdRCySbUXlpHXUWK6mM0sJrscYW237w9PX6dyckuzR5/I47udz6mxrbtW69fPP8ALDNE3tz1sdZbGUY4UfL8mibsd+s7ZnwABTIAAAAAAAAAAAAAAAAAAAAAAAAAAP/Z"},{n:"徳島県",r:"shikoku",a:["徳島県", "徳島", "とくしまけん", "とくしま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEGAgMFBP/EACwQAAICAgEDBAEBCQAAAAAAAAABAgMEEQUSITFBUWFxIpEVIyQzQnKBsdH/xAAZAQEBAAMBAAAAAAAAAAAAAAAAAQIDBAX/xAAhEQEAAgICAgIDAAAAAAAAAAAAAQIDESExBBITURRBcf/aAAwDAQACEQMRAD8AqQAAAAAAAAAAAz6J6T6Xp+Oxi015WgIAAAAAACUm3pLbYEA6+JwsrYKdsn/bEzyuEVdTlVKXUl2T77Nfy03rae0OKezF4+3Kqc4Sitdkn6nqxOGnN7ufb2j/ANO3jYsMaOq10r2RryZ4rHHaTP04UeEucduyKfwmYy4a9S0pRf8AhoswOb8q6bl5seiKojGSf4rRm8etrbXg3a2Y2vprlo0+9pntNKtykIV5slWkk0m0jxG7Km7MmyUt7cn5NJ61eIZx0AAqt2NjWZNnRXraW3tnc4/ilRLrs/KXvrx9HFwrnRlQn5T7NfZbqpdVafqcvkXtWOGM9pSUYpJdiWk1praAPPQ8dgCSCBsfAAESSkmn4ZOgUV7l8BVdV8Xrb7r3+TkFn5t/wc/pf7KyepgtNqblaoABuZM60pWRTaSbS7st2PZWq0lJfZTjbVkW0/y5yj8JmrLi+SNJMbXLa1va0abcqqpblJJe7eitftPK6FHrS1667nmstnbLqsk5P5Zz18X7lNSuFF8L4bi09+Gns3aK/wADOfXOO/xTWl7HfOfNSKW1CJBjvsSjSJIBrtvhVFuTXYsRM8QNGfhrKh0tvXwzg5nGzxoucZKUF590erN5luTjR31/U/H6HMuybr3+8sbXt6foelhpescrES0gA6GQAAAAA9/F5leJOcrE++taWzuYnILLf4Rek9Pa0VQ7HFchVRWq56i0+zfh7OfNji0b1yxmP2sBEpKK2+yMI3QlHqTXjZxuT5Rqbrpa3rTft9HFjxWvOk/j0Z3LwpbhD8pey9Ps4eRl25L3ZLt6JeDS3t7ZB6NMdaRwyiAAGxQAAAAAAAAAAeinMupi4wm9Na0/Q0eSANAAAAAAAAAAAAAAAAAAAAAAAAAAAP/Z"},{n:"高知県",r:"shikoku",a:["高知県", "高知", "こうちけん", "こうち"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGMDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEFAwQGAv/EACgQAAICAgEEAQQCAwAAAAAAAAABAgMEESEFEjFRQRMjYXEGYiKBof/EABkBAQEBAQEBAAAAAAAAAAAAAAABAgUEA//EACARAQEAAgIDAAMBAAAAAAAAAAABAhEDEgQhMRMiQVH/2gAMAwEAAhEDEQA/AOSAAAAAAeoxcnqKbfpG5R0rJv57exf2JcpPptogs5dEylPS7WvZll0G1VbVic/WuDH5cP8AU3FODYtwsimWp1S/aWzNj9Kycjnt7F/Y1csZN7NxogzZOPLGudc/K+fZhNfVAAAAAAyU1SutjXDzJ6MZbdCx/qZDtknqPCZnPLrjalXGHg049UYxgu7XL+TaS0vRIORllcrusoJIJMiGk/KTC0lwtE7IKKLrdFtuRF1VykkntopWmnp8M7S2LdclDXc/Gzls7DyKLZTtTkm996R0fH5JlOqy/wAaYAPS0EkEgWcOh3z0++Ha1va5L3Exo4tEa4rwavRrrZYkY2Qel4k/lFic3n5M7etYEHpctjyVXW8x00qmuWpS+fSPjx4XPLUG7dn49KblYuPjZX29frXFdcpf8KBvb2yD34+NhPvtdL6rr6ctW1tLflclrj5NWRBSrkn+jjTPiZVmJap1vj5XsZ+NjZ+vo07Aq+u5Drxfpx8z43+DcwsyvLq7oPn5RTfyCxvKhD4SPNwYWcmr/EVAAOk29Ri5b7U3r0jd6Zgyy7k5L7cXz+fweujWKGZ2S8TWjpK6oV7UFpPl6PNzc3T1GbXqEFCKjFaSPXhEM8zmoQcpPhHO92oW2KqqU20kvZyGXkSyciVkvnx+EbXUepTyZSrg9Vb+PkrjpcHF0m79WQAB6GgAAZsbJtxbO+qWva9mXqGTHLvVkU1/ik9+zUBNTe00AAqs2JZ9LKrm/ClydjCXdBP2jjcemd10YVx297OxqTjVFPh6PF5evTN+vWio69lOupUR8z8/otzl+tObz5d/jXB8vGxlz9pPqvAB0mwAAAAAAAAAAbOFlPEyFYlteGjbu63kTl9tKK/PJVgxcMbd2Jpd0de4Svr/ANoxdYtx8iELapxct60nzoqSTM4sZl2hpAAPqoAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//9k="},{n:"福岡県",r:"kyushu",a:["福岡県", "福岡", "ふくおかけん", "ふくおか"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAQFAQIGA//EACsQAAICAgEEAQIFBQAAAAAAAAABAgMEEQUSITFBUWGREyJxgcEGFTJCUv/EABkBAQADAQEAAAAAAAAAAAAAAAABAgQDBf/EAB4RAQEAAgIDAQEAAAAAAAAAAAABAgMREgQhMUEU/9oADAMBAAIRAxEAPwDkgAAAAAA2jFyeoptv0gNQWONxF9z3NdEfuyU+Af8ArZL7I53bhLxajmKUF9VwVaadkpS/fQ5bGox8FxhCKe1rSKzdjbxEdlAADssAAAAAABtGMpy6Yptv0kBhLb0jpeLwIU0qU0ut+X/BX8bxlkrY22x0l3UX/J0MY9MUl4Rj8jb66xW3llJLslpDYBgQHP8AP3N2wr9ef4OgKHnqZdUbUuy7M0+Nx39n6pQAekuAAAe+Li2ZVnTWuy8v4PE6Xho1RxodMdSa29r37Oe3Ppjyi3hEy+KhTgv8Otys8733M8FjJxlbJd29fsXjSktPwzWFca1qK1sw/wBFuFl+qtlFRWlpGTGjJmAAwAPDMx1kUSrftaPf6mHOK8yX3LY2y8wcxk8TfSnKOpRS38MrzssiytUScpJpLZyFji7JOC1Fvsvoelp2XOe0ytAAd1m9VjqsjNJNxe9PwWdXNzh/lUt/KZUgrljMvqLJV3/fn7rl90SMbmqrZqEk4t+Oo5wHO6Nd/EdXWZHJ0ULvNb+7NcDkY5k5KKa0/ZzmPi25M9Vx7e5ekdPg4kMWpRS7/oZtuvXrx4/UVKAYMYhZ+fDEj38+l7Zz1ufkWWOX4kopvwn4J39QS3fWl9SnPT0a8ZjKmR7Syb5xcZWzcX5TZ4gGhYAAAAACRhY7ycmNenrzL9COWnBWQhkyU9JtLRXO2Y2xF+L+nHhTBKMUtfHo9RvfdePkNpLbfY8i22+1Qw3pP6ES7kqKbFCUlt/JJrthak4NPZNwyk5sHL8rPrzpefypIhFzzmJGDV0Wk96a+SmPV12XGWLT4AAukAAAAADaEnCalF6aezUAdnjSUqIv5K/mM9VVuqD/ADy8a9fUqI8lkwioqa0lpbRHttndPrsk5Sfsy4ePxn2qsjRtttt7bJGPm3YzXRLcf+X4IwNNkv1ZMz8+WZ0bj0qK7997ZDAEkk4gAAkAAAAAAAAAAAAAAAAAAAAAH//Z"},{n:"佐賀県",r:"kyushu",a:["佐賀県", "佐賀", "さがけん", "さが"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAEFBgQCA//EACoQAAICAQQCAQMDBQAAAAAAAAABAgMRBAUhMRJBUSIyYRMUcUKBkcHR/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAECBAMF/8QAIREBAAICAQUAAwAAAAAAAAAAAAECAxESBBQhMVEyQXH/2gAMAwEAAhEDEQA/AMkAeoxcpKMU230kB5B3w2nUSg23GL+GzinCVc3CSw08MiLRPpG4l5ABKQAAAAAAAAAASX217d+nFWTX1tJvP9JQp4aZsdI81898ddGfqLzWvhW3x9FCPj444KXdtBlO6HE0uee0Xh5srjYsSMWPJNLbR/GRho9RZBThVJxfTPlKqyDxOEov8o2MaK0sYz/JD08Pz/w091G/SdyxuH8A18tJXJPPX8IiOirSeUst5+1Fu6qcmQBpNTtNU02oKLfuHr+xw07NJzxZPjPUfZ1rmpMb2coVRBqadror5VcU8dvllTu+lVNisjwpPDX5IpmradQclYADssldo1milP8ATXnFKTispdIyZq9ump0xl5+TcVyZup/FWzryTgA85CM8k5GMjBAEkBgBjHojKSOfUa2FMfJyUY9eTLVrNvED632quHeGZjcdZ+6tSjnwj1ntnrX7jPUtwhxXnv3I4D0cOHhG59piP3IADQsFzsd7+quT+15S/Hspj7aW96a+NkVnHa+Sl68q6RMbhssrGfTIXBVPd6Vp01Zzj7UuT76DWrVcxbazhpo86cNojam3f7JyGwcEoyRlPg5Nbra6KsybS+fbKuveUruYNRzw0+TvTBa0bF1qLFXU8vCxlv8ABldZqHqL5S8n45+lP0i43HUqzb5Ti1JTSimZ819PTjHkr9AAaVwAAAABJf7PTXXTCcZcz5b/ANGfPvptVZprFKDyvcX0ymSs2rqETG2wImvKDWezg0G4w1EcdNdxb5RYfweXak0nyqze802RuU224dJfDKw1m46aN9Mk19y/w/ky1kJVzcJLDTwz0cN+VU1+I8pePjl4+MnkA7LAAAAAAAAAAA91WzpsU65eMl7LnS71FJK3MH+FlMowUtStvaJjbVLcKbV4xsrln0mUe6zhPV/RjKWJNe2cQK0xRSdwiI1KAAdVgAAAAAAAAAAAAAAAAAAAAAAAH//Z"},{n:"長崎県",r:"kyushu",a:["長崎県", "長崎", "ながさきけん", "ながさき"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAEFAwQGAv/EACkQAAICAgEEAQQBBQAAAAAAAAABAgMEEQUSITFBURMUMmEiI0JicYH/xAAYAQEAAwEAAAAAAAAAAAAAAAAAAQIDBP/EAB8RAQADAAICAwEAAAAAAAAAAAABAhEDITFBEhMiYf/aAAwDAQACEQMRAD8A5IAAAABJb8XxMb6433vcH4ivZUHUVz+04RTiu8a96fyYc1rRERXzKJc9nVwqzLK6vwi9Lua56lJyk5Se23ts8m0dQkABIAAAAAAAAAADa4/FWZlqqUnFNNto2uQeThKWNO36kLFvbXdJGDi8qGJlOyxNrpa7HjPy3mZLta0taS/RnMWm/wDEe2sQAaJAAAAAAAAAAAAAAAASGmnprTM2E61l1O56rUu+zd5m/FvnB4+pSW+qSKzbLRGIVYALJAAAAAAAAAAAAMlNU77Y11rcpPSAxkl3PgH9OPRd/U978FXl4lmHYoW621taZSvJW3USjWuAC6QAAAAAAAAAzY1LyMiFUf7mJnBksw3XgV5Lb/nLWtehgZMcXJ+rKLlpPSXyWvNVThh11wSVVflt+X8FAZ0t9ldlEduh4fMnk33SumtvWl8GblePlmqDr0pp92/gp+Hphfm9Fi2ulsssu+/ilHom7a5+FPzH/pz3rnJ+J7V9qTKx5YuRKqTTcfaMJeW4UeSxo5VC6bZflH0ypyMa3Gko3QcW/H7Oil4t17WiWEAGiQAAACVrffwBKjJptJtLy9eC1ophg41WfGxSl23B/v4LXGWJXgxlFRjXJb7lDyjx5ZKeK49DXdR8bOeL/ZPxzFd165TkHm2JQTVcfCftleAb1rFYyFmxhZDxcqFvfSffXwdJkU08pipRmtb2pL0cmWfCZUMa+x2z6YOO+5jzUmf1XzCJXeHjQ4+iUHZuG97foxzw8PMsdrf1W/8AIpOS5GWZbqO1UvC+S0w8vAw8PphbFyS3L5bMLcd6x8t7lXFPyON9plyrX4+Y/wCjUNnOynmZLta16S/RrHZXcjfK8AALAAAPXU+np29L1sgACAAAAAAkACAAAAAH/9k="},{n:"熊本県",r:"kyushu",a:["熊本県", "熊本", "くまもとけん", "くまもと"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EADEQAAICAgECBAMFCQAAAAAAAAABAgMEEQUhMRITQVEiYXEUcqGxwSMyM1JigZHR4f/EABkBAQADAQEAAAAAAAAAAAAAAAABAgQDBf/EACERAAICAgMAAgMAAAAAAAAAAAABAhEDBBIhMRMiIzJB/9oADAMBAAIRAxEAPwCpAAAAAAAHXgYcsy7wrpBd2Q2krYOUwW2njqKqvAoLqur0Rubwr254+l/T6HGOxCTorZCpbekdK4/Ka/gyNbqnTfGNicJJruW+nXlL1GbL8aTRLZTJwlXNwmnGS7pnknOdxO18F26P6EGdITU42gnYABckAAAGTAAJPE4l5WPGyNut91rsTeDhxxKVBdX7+5DcPnxx26rGlFvo32LDXONi3F7MGxKa6fhR+9npD0HYGMGi/EpvS8yCf9jdCChBRRkFnJtUwa8mpXUSg13RUMiiWPdKufdfii5kBzmNN3K2MW4pdXrsatWdPiSvSGBkG8sYAAAAAAJPh8iayo1OcvBp6XsRqTb0u5YuI4/yY+Zal43+HyOWaSjF2QyWA0DySoMeoAB5smq4OT7Ir+XzM5ycaktfzP8ARHZy+fCFUqYPc5LX/SvG/XxKuUkSlYb2236gwDYWB6hCU5KME236I34GPHKyo1ylpPqWejCpx4qMIpHHJmWP0hsqdtNlLSsg476rZrLRymH9ppSgkpb6fU1YfDVV6lb8b+f+iq2I8eTI5EHiWxoyIWTh4oosWDyH2tarraS6dVo08zCurBcYrXbX+Tr46iFGNFQ127nLLOM4cmiH2dRkwDCAR/IchXRXOClqeui9yQKry7bzpb9kaNeCnLsenHOcrJuU23J92zyAemXAAAJLhI+LMf3f1LL6le4BL7TN/JfmWGTUVt9jztn96KP0583JWNQ7N6a/E4aOdrk15qcX67XQ4+azfOt8mD+GL2/r7EWd8eCPD7IlKyT5HKfI3wqx14l+bJzAplTiwhJ7aSRGcDi/C7pLe+30Js4Z5Jfjj/CB6gAygETzGDCdLuj0nFb+pLI15KTokmdcUnGSoFLBl9+hg9YuAAAdfH5aw73OSbi1p6OnN5iy7cadwj7+pFgo4Rb5NEUZBgFyS3cd4FiQjBr91djplOMF8T0VHFzrsXpXL4W+zM5GfkZPSc9R9l0MUtZyldlaZbIWxs34XvR7KngZ88NvS8UX6b7M61z1m+tfT7xSWrK/qRTLD3IrnLLq8f8AZvSb02vY4Z87c38MEl82aMjlLsil1TUdP1LY9eUZJsUzhMAG4uAAAAAAAAAAAAAAAAAAAAAAAAf/2Q=="},{n:"大分県",r:"kyushu",a:["大分県", "大分", "おおいたけん", "おおいた"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQIDBP/EADIQAAICAQMDAgIHCQAAAAAAAAABAgMRBAUhEjFBMmEzURMVIiNScYEUQmJyobHB0eH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIEAwX/xAAhEQEBAAICAgMAAwAAAAAAAAAAAQIRAwQhMRIiURNCYf/aAAwDAQACEQMRAD8AqQAAAG9dc7ZNVxcmlnCA0Bs4uLw00/cwAOq01zrU1VNxfZ4JLbdpduLL1x3UX/knVTCMVHpWEZ+TsY4XUVt/FLME3u+24Tupjz3kl59yEOuGczm4mXYAC6QAAACS27bJarE7E1X4XZsjLKYzdRbpHYfyPXtisWtj0J4fq48Fmjpa4VqOOywbKmCeUjJl2sbNaVtavTVziuqPODk9u0/Umq4pp59KPWu5kx/yZT1TTWMVFYXYyZMNclPY53/BeSmzWJtLsmXO74UinX/Hs/mf9zf1PVTPbmADYsAADJa9qWNDXn8KKtXHrsjHGctLBcdPFQpiksIy9q/XStdWjGB3H6nnIZQAA1nLpg35RDX7467JRjW24tp5wiYsj1waTI36jo5zlt/xM0cN45PuI3UbxfbFxiujPnOWRzeXlk1bsL6vu7Gl7rJqthnlZsePP2TZjycUniplkQwPZuGjWjsjFTcsrnPg8Z2llm4t7AASNq5uFkZrvF5LbodRDUaeMosqJZto+ihpYKMk3jl+/kzdmS47Vyb6zc4aOzosXL7YWTpotfXrE+jx47YInf4v6WE/3eUePbtS9PqovOIyeGUnBjlx7ntGvG1tBrXNTgmbZMNmgfBgAgDnfYqqnJvHv8jqaWQVkelk4635FR1moep1Ds7Lsl7HnJXc9sjpou2uWFn0vkiz2MLLPC0YABZIdKrrKZZqm4v2OYA63ai295tm5Y7exyAAsuz6xX0KuXEo8P8A2SXgrGz3xp1TUml1LjPzLNGUZxynk83sYfHLcU9VsgPJgzDIA5A8mu0UNVB9bfHPcrGpqVOonWn1KLxkuLXUmvDIDc9rcHO6EvnJp/1NvW5P62kukOADcuAAAAABIaLdLNNHoknNeHnlEeCLjMpqos2kobvd+0qc393n0osFOqrtrUlJPK7oppspNdm1+TOPJwY5/wCI1+LbfrqKF9ucf1Z4fryp3KKz0Z9WOCvt57mCMethPZ8V0Wog6utNMru47lLUtwryoeX+L/h5oay2GmlQnmMuPyPOOPgmF2SfoDANCwAAAAAAAAAAAAAAAAAAP//Z"},{n:"宮崎県",r:"kyushu",a:["宮崎県", "宮崎", "みやざきけん", "みやざき"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAFsDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAUGAQMEAv/EACYQAAICAgEEAgIDAQAAAAAAAAABAgMEEQUSITFRE0EiMmFxkaH/xAAZAQEAAwEBAAAAAAAAAAAAAAAAAQIFBAP/xAAeEQEBAAMAAwADAAAAAAAAAAAAAQIDEQQSMSFCUf/aAAwDAQACEQMRAD8AqQAAAGQBIY/D5F0eqWoJ+/J54vDnkZMZKP4Qe22WlLSS9HNv3en4itqtw4S91OcpRi/RGzhKE3GS1JPTRdjU8apy6nBbPLHyr+0O1VKsLIu/SqWvb7GqyEq5uE01JeUy6KKj4SRA87PHc0oRXy/bXo9dW+55c4dQwAOlYAAA6cLElmX/ABxko9tts5iV4GcY5kup6bj2KZ2zG2IqexceONRGuK1pG4xtgyLbb2qgGzzOca4Oc3pLvtjnRFc1mX47jGqSSl9/ZASk5Sbk9t+Wzt5XMWXkbh+key/k4DV1Y+uMi0AAeqQAAD1GThJSi9Nd0zBtxa1dk11yelJ6YotmJP5cWue/K2bvo8UVRppjCH6pdj2zGy5crxQIbn8nphGiL7y7v+iYb0tv6KnyVzvzrJfSfSjo8bDuXf4RyAA0VwAADow4wnkwhZHqjJ61vRznqucq5qcHqUXtMi/BZY8NiaT6P9bN0OMxYNONS2ntPRy8dy6v1Vd2n79kr/Rm7MtuN5lVBJJJejLfYwDwGnMs+LFssf0mU5tttvyyzc5KUcBpfb0ysGh4s5h1MAAdSwAAAAA91TddkZrzFplsxMynIrThNP8AgqBsom4Wxak491tpnlt1TZEWLpsGumyE649Mk+3s2GVZy8VcHM1/Jx89a/HuVYs3OXfHhOCfefYrJo+N30TAAHSsAAAAAAAA7uKlNZ1cYyaT8r2WspuJe8bIjalvXlFhyeVqqxFZBqU5LstnH5GvLLKcVv1G8/Y3lRhvslsiTbkXzybpW2eX/wANR04Y+uMiYAAukAAAAAAAAMgAYAAAAAAAB//Z"},{n:"鹿児島県",r:"kyushu",a:["鹿児島県", "鹿児島", "かごしまけん", "かごしま"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAFcDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAQFAgMGAf/EAC8QAAICAgAGAQICCwAAAAAAAAECAAMEEQUSITFBUWETIhQzBhUWIyQyUnGBkbH/xAAZAQEBAQEBAQAAAAAAAAAAAAAAAQIDBAX/xAAdEQADAQEAAwEBAAAAAAAAAAAAAQIRAxIhMQQi/9oADAMBAAIRAxEAPwDkoiIAkjDxWy8gVIdeSfQkeSeHhzm1LWxUk62PUlfAzPiWLViXLXU5c6+7fgyJOr/VWKebmr5mbuxOzI9PAsety1jGweAZ5p/RGe2ZTObiWPFsEYl4Nf5b9h6ldPRNKlqNCIiaAiIgCZohsdUXux0JjLrh2EmPj/jcjXQbUHxMXalaRvCFfwrKoqNjqCo6nRmvhoY59PJ35pjkZd17sWduVjvl30nuBkLjZaWsCVHfUf14vfo94df18xNWPk1ZKc1Lhh/ybSQBskAe58hpp4zJGzcGrMTVg+4dmHictlY7YuQ1THZHn3OrGbjM/ILkLdtAyPxHhdeYfqBitgHfxPVx6Pm/G/hUzlomdqGu1kJBKkjYmE+gaEREASTbm320LS77Rew1I0SYmBESz4Ph0ZdjC4kleoXwZKpStYJP6PVMGttOwpGh8ydxG+peSi2zkWzufiTK60qQJWoVR4EqeOYVlur6+oUaKzwKl066/Rj6bKuF47ZiZFDD6a9dA9Ny11KPgOYT/ClRoAkNLqxiqMVGyB2mOyry8WCn41g49eMbkTlffjzKCTc3Oyby1d32jf8AJrtIU+hympnKZpCIidCiIiAJvxMl8S9bU8dx7E0RI1vpguf2gt3+Sv8AuTKeMY9mMz26Rh3X3/ac1NtAU31hyAvMN79TjXCGvhMLvg+IxvbM5eRH3yp8S1stSpC9jBQO5MpsvjQrBqxFGh05vH+JU3ZN153bYzfG+k4vjXSvKvRMbNvEckZWW1ijS9h8yJET2JYsRoRESgREQBERAEREATZVU91gStSzHwJhL/g9FeNhtl2EbI3v0JjpfhOkbwoWUoxVhog6ImM25Fn1b3s/qYmapsoiIgCIiAJMwcE5jMPqKgX35kOe71I9a9A3WY7LktSn7xgdfaO8zt4dlUoXeo8oGyR11MuGZX4XMV21yt0bc6S/Kx66j9WxQpHbfecOnSopJLTLeHIopdwq9SToToM+o4/BBUp1oAH5lEzhby9XQBtr8epL4hxJsyutACqgfcPZm7l1U58KyBPIidSiIiAIiIAiIgCekk94iAeREQBERAEREA//2Q=="},{n:"沖縄県",r:"okinawa",a:["沖縄県", "沖縄", "おきなわけん", "おきなわ"],i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCABkAGQDASIAAhEBAxEB/8QAGgABAAIDAQAAAAAAAAAAAAAAAAQFAQIDBv/EACgQAAICAgEEAQMFAQAAAAAAAAABAgMEEQUSITFBURMUIgZCYXGRsf/EABgBAQEBAQEAAAAAAAAAAAAAAAABAgQD/8QAHhEBAQACAwEAAwAAAAAAAAAAAAECEQMSITEiQYH/2gAMAwEAAhEDEQA/APJAAAAAAAAAAADaEJWTUILcn2SJeVxt2LSrZuLXvXolsl1TaEACgAAAAAAAAAAABkCx4bqV85Rq62o/4acjn35E3XZHoUX3iRqMi3Hk3VLpb8/yc7Jysm5ze5N7bMdPy7VNetQSMPFnlXqEd69vXgl8lxaw6lZGba3pplueMvX9m1YADSgAAAG9UYztjGcumLem/gDQEvPx6seyKps601vzvREJLubAnYEcJqTy5d/S9EEyLNzRVw+HWRNzobhX6TW9kCeFZHL+3WpS+V4LHj+TydRhKmVkd66ki2lGmlfVmlFvu2zmvJnhdX+Mbsa4OJDEojGK/L2/krv1BfFwhSnt72cuQ5eTs1iz7a7vX/CpttndPrsk5Sftk4uLLt3yWRoADraZBM43KqxrZO6HUpfu+CRy92LdCt0dLnvvr4Mdr21pN+qoAG1AZMACz4/ivu6la7NR34XkrT0nB1WV4r+omk3tbPHmzuGG4lbZWRDjaoJUtpdk0VHJcj97GMVBxSe3t+S2ycvEsulTkOOoLen4KDMnXZkylVFRh4Wloxw4z7Z6zHAAHS2AAAZMAAZjra349mABb2rBypUVUdMH1fk9a7HLlqsal1wx0lJedFcDEw1fqaSeOgp51UZLa3s9VZGX0nGvs/CPJ4NsacuucuyT7v4LjL5yENxoXU/n0eHPhlllNJfqozqZUZU4Tn1y8t/2RjpddO+12WPcmczpnz1qAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/9k="}];
+const PREF_IMAGES={};
+PD.forEach((p,i)=>{PREF_IMAGES[i]={name:p.n,region:p.r,answers:p.a,img:p.i};});
+
+// region grouping for merged stages
+const REGION_GROUPS={
+  hokkaido_tohoku:['hokkaido','tohoku'],
+  kanto:['kanto'],
+  chubu:['chubu'],
+  kinki:['kinki'],
+  chugoku:['chugoku'],
+  shikoku:['shikoku'],
+  kyushu_okinawa:['kyushu','okinawa'],
+};
+// which modes show streak
+const STREAK_MODES=['all','normal','hard'];
+
+const PARTS=[
+  // ── NOSE ── (レーザーエフェクト)
+  {type:'nose',id:'nose_std',    name:'STANDARD',  desc:'シンプル機首 通常レーザー',         price:0,   effect:'laser_std'},
+  {type:'nose',id:'nose_blade',  name:'BLADE',      desc:'刃型機首 炎を纏うレーザー',          price:160, effect:'laser_fire'},
+  {type:'nose',id:'nose_plasma', name:'PLASMA',     desc:'プラズマ砲 電撃エフェクト',          price:300, effect:'laser_plasma'},
+  {type:'nose',id:'nose_rail',   name:'RAILGUN',    desc:'超高速レール砲 画面震動',             price:560, effect:'laser_rail'},
+  {type:'nose',id:'nose_drill',  name:'DRILL',      desc:'ドリル型 らせん弾丸エフェクト',       price:400, effect:'laser_drill'},
+  {type:'nose',id:'nose_dark',   name:'DARK EDGE',  desc:'暗黒刃 黒紫の闇レーザー',            price:500, effect:'laser_dark'},
+  {type:'nose',id:'nose_ice',    name:'ICE LANCE',  desc:'氷槍 凍結エフェクト＋青ひび割れ',     price:450, effect:'laser_ice'},
+  {type:'nose',id:'nose_hyper',  name:'HYPER RAY',  desc:'最強光線 虹色レーザー全画面発光',     price:800, effect:'laser_hyper'},
+
+  // ── WING ──
+  {type:'wing',id:'wing_std',    name:'DELTA',      desc:'標準三角翼',                          price:0},
+  {type:'wing',id:'wing_sweep',  name:'SWEEP',      desc:'後退翼',                              price:120},
+  {type:'wing',id:'wing_canard', name:'CANARD',     desc:'カナード翼 前翼付き',                 price:240},
+  {type:'wing',id:'wing_var',    name:'VARIABLE',   desc:'可変翼 全形態対応',                   price:440},
+  {type:'wing',id:'wing_double', name:'DOUBLE',     desc:'複葉翼 上下2段翼',                    price:300},
+  {type:'wing',id:'wing_stealth',name:'STEALTH',    desc:'ステルス翼 薄型低視認',               price:380},
+  {type:'wing',id:'wing_wide',   name:'WIDE',       desc:'超大型デルタ翼 威圧感大',                         price:280},
+  {type:'wing',id:'wing_blade',  name:'BLADE WING', desc:'刃状翼 鋭利なエッジ',                price:500},
+
+  // ── ENGINE ──
+  {type:'engine',id:'eng_std',   name:'TURBO',      desc:'標準エンジン 黄色炎',                 price:0},
+  {type:'engine',id:'eng_after', name:'AFTERBURN',  desc:'アフターバーナー オレンジ炎',          price:140},
+  {type:'engine',id:'eng_ion',   name:'ION DRIVE',  desc:'イオンエンジン 青い炎',               price:360},
+  {type:'engine',id:'eng_hyper', name:'HYPERDRIVE', desc:'次元跳躍エンジン 紫炎',               price:600},
+  {type:'engine',id:'eng_plasma',name:'PLASMA JET', desc:'プラズマ噴射 水色炎 大粒子',          price:480},
+  {type:'engine',id:'eng_dark',  name:'DARK CORE',  desc:'暗黒コア 黒炎 禍々しい',              price:560},
+  {type:'engine',id:'eng_nova',  name:'NOVA BURST', desc:'超新星バースト 白炎 超大粒子',        price:700},
+  {type:'engine',id:'eng_rainbow',name:'SPECTRUM',  desc:'スペクトラム 虹色に変化する炎',        price:800},
+
+  // ── WEAPON ── (爆発エフェクト)
+  {type:'weapon',id:'wpn_std',   name:'VULCAN',     desc:'標準機関砲',                          price:0,   xBonus:1},
+  {type:'weapon',id:'wpn_mis',   name:'MISSILE',    desc:'ミサイル搭載 爆発1.4倍',              price:180, xBonus:1.4},
+  {type:'weapon',id:'wpn_beam',  name:'BEAM SAB.',  desc:'ビームサーベル 虹色爆発1.8倍',        price:320, xBonus:1.8},
+  {type:'weapon',id:'wpn_nova',  name:'NOVA BOMB',  desc:'超新星爆弾 全画面爆発2.5倍',          price:700, xBonus:2.5},
+  {type:'weapon',id:'wpn_cluster',name:'CLUSTER',   desc:'クラスター弾 分裂爆発1.6倍',          price:260, xBonus:1.6},
+  {type:'weapon',id:'wpn_laser', name:'MEGA LASER', desc:'メガレーザー 縦断光線2倍',            price:400, xBonus:2.0},
+  {type:'weapon',id:'wpn_black', name:'BLACK HOLE', desc:'ブラックホール 吸引爆発2.2倍',        price:550, xBonus:2.2},
+  {type:'weapon',id:'wpn_omega', name:'OMEGA',      desc:'究極兵器 全画面崩壊3倍',              price:1200,xBonus:3.0},
+
+  // ── BOOSTER ── (補助噴射エフェクト)
+  {type:'booster',id:'boost_none',  name:'NONE',     desc:'なし',                               price:0},
+  {type:'booster',id:'boost_std',   name:'TWIN JET', desc:'左右ツインジェット',                  price:200},
+  {type:'booster',id:'boost_side',  name:'SIDE BURN',desc:'横方向バーナー 広がる炎',             price:350},
+  {type:'booster',id:'boost_spiral',name:'SPIRAL',   desc:'らせん状噴射 竜巻炎',                price:500},
+  {type:'booster',id:'boost_rainbow',name:'PRISM',   desc:'プリズム噴射 7色の炎',               price:700},
+  {type:'booster',id:'boost_dark',  name:'SHADOW',   desc:'影炎 黒紫の霧状噴射',                price:600},
+  {type:'booster',id:'boost_ice',   name:'ICE TRAIL',desc:'氷結軌跡 青白い結晶噴射',            price:550},
+  {type:'booster',id:'boost_nova',  name:'NOVA TAIL',desc:'超新星尾 白銀の粒子噴射',            price:800},
+
+  // ── SHIELD ── (ダメージ演出)
+  {type:'shield',id:'shield_none', name:'NONE',      desc:'なし',                               price:0},
+  {type:'shield',id:'shield_basic',name:'BASIC',     desc:'基本シールド ダメージ時青フラッシュ', price:150},
+  {type:'shield',id:'shield_force',name:'FORCE FIELD',desc:'フォースフィールド 六角形バリア',   price:300},
+  {type:'shield',id:'shield_mirror',name:'MIRROR',   desc:'ミラーシールド 反射演出',             price:450},
+  {type:'shield',id:'shield_dark', name:'DARK WARD', desc:'闇の護符 黒い波紋エフェクト',        price:600},
+  {type:'shield',id:'shield_holy', name:'HOLY AURA', desc:'聖なるオーラ 金色の輪',              price:550},
+  {type:'shield',id:'shield_ice',  name:'CRYO SHELL',desc:'冷凍シェル 氷の結晶が砕ける',        price:500},
+  {type:'shield',id:'shield_omega',name:'OMEGA CORE',desc:'究極防壁 全エフェクト複合',          price:1000},
+
+  // ── COCKPIT ── (パイロット特殊効果)
+  {type:'cockpit',id:'cpit_std',    name:'STANDARD',  desc:'標準コックピット',                  price:0},
+  {type:'cockpit',id:'cpit_ace',    name:'ACE SUIT',  desc:'エースパイロットスーツ 正解時+2コイン',price:200, coinBonus:2},
+  {type:'cockpit',id:'cpit_ghost',  name:'GHOST SUIT',desc:'幽霊スーツ 不正解でも時間継続',      price:400, keepTimer:true},
+  {type:'cockpit',id:'cpit_hunter', name:'HUNTER',    desc:'ハンターコックピット 残り時間ボーナス×1.5',price:350,timeBonus:1.5},
+  {type:'cockpit',id:'cpit_berserker',name:'BERSERKER',desc:'バーサーカー 連続正答でコイン増加',  price:500, streakBonus:true},
+  {type:'cockpit',id:'cpit_scholar',name:'SCHOLAR',   desc:'学者コックピット ヒント自動表示',     price:300, autoHint:true},
+  {type:'cockpit',id:'cpit_legend', name:'LEGEND',    desc:'レジェンド 全ボーナス効果+コイン×2', price:800, coinBonus:5},
+  {type:'cockpit',id:'cpit_omega',  name:'OMEGA PILOT',desc:'究極パイロット 全特殊効果複合',     price:1500,coinBonus:3,timeBonus:1.3,streakBonus:true},
+];
+const COLORS=['#ffe066','#5dcaa5','#7f77dd','#e24b4b','#378add','#ef9f27','#d4537e','#ffffff'];
+
+const KNOWLEDGE_NORMAL=[
+  {q:"日本で一番面積が大きい都道府県はどこ？",a:["北海道","ほっかいどう"],hint:"本州より広い！"},
+  {q:"「博多ラーメン」で有名な九州北部の県はどこ？",a:["福岡県","福岡","ふくおかけん","ふくおか"],hint:"県庁所在地も同じ名前"},
+  {q:"琉球王国があった、日本最南端の県はどこ？",a:["沖縄県","沖縄","おきなわけん","おきなわ"],hint:"サンゴ礁の海！"},
+  {q:"日本アルプスに囲まれた「信州」とも呼ばれる県はどこ？",a:["長野県","長野","ながのけん","ながの"],hint:"冬季五輪が開かれた"},
+  {q:"「さぬきうどん」の名産地・四国最小の県はどこ？",a:["香川県","香川","かがわけん","かがわ"],hint:"瀬戸内海に面する"},
+  {q:"「坂本龍馬」の生まれ故郷、よさこい祭りの県はどこ？",a:["高知県","高知","こうちけん","こうち"],hint:"太平洋に面する"},
+  {q:"日本最大の湖「琵琶湖」がある県はどこ？",a:["滋賀県","滋賀","しがけん","しが"],hint:"京都の東側"},
+  {q:"「牛タン」が名物、仙台がある東北の県はどこ？",a:["宮城県","宮城","みやぎけん","みやぎ"],hint:"伊達政宗の地"},
+  {q:"出雲大社がある「神話の国」はどこ？",a:["島根県","島根","しまねけん","しまね"],hint:"鳥取県の西隣"},
+  {q:"「松山城」とみかんで有名な四国の県はどこ？",a:["愛媛県","愛媛","えひめけん","えひめ"],hint:"道後温泉がある"},
+  {q:"富士山が見える「お茶の産地」の県はどこ？",a:["静岡県","静岡","しずおかけん","しずおか"],hint:"うなぎも有名"},
+  {q:"「桜島」の噴煙と焼酎の県はどこ？",a:["鹿児島県","鹿児島","かごしまけん","かごしま"],hint:"九州南部"},
+  {q:"阿波踊りが有名な四国の県はどこ？",a:["徳島県","徳島","とくしまけん","とくしま"],hint:"香川県の東隣"},
+  {q:"「きりたんぽ」となまはげで知られる東北の県はどこ？",a:["秋田県","秋田","あきたけん","あきた"],hint:"日本酒の産地"},
+  {q:"「いちご（とちおとめ）」と日光東照宮で有名な県はどこ？",a:["栃木県","栃木","とちぎけん","とちぎ"],hint:"餃子も名物！"},
+  {q:"「たこ焼き・串カツ」の文化で知られる西日本最大の都市がある府はどこ？",a:["大阪府","大阪","おおさかふ","おおさか"],hint:"お笑いの聖地"},
+  {q:"「ずわいがに」と鳥取砂丘で有名な山陰の県はどこ？",a:["鳥取県","鳥取","とっとりけん","とっとり"],hint:"日本最小の人口"},
+  {q:"「ふぐ料理」と下関が有名な中国地方の県はどこ？",a:["山口県","山口","やまぐちけん","やまぐち"],hint:"本州最西端"},
+  {q:"「広島焼き・もみじまんじゅう」で有名な県はどこ？",a:["広島県","広島","ひろしまけん","ひろしま"],hint:"平和記念公園がある"},
+  {q:"「金沢」という城下町で兼六園が有名な県はどこ？",a:["石川県","石川","いしかわけん","いしかわ"],hint:"能登半島がある"},
+];
+const KNOWLEDGE_HARD=[
+  {q:"日本で最も人口が少ない都道府県はどこ？",a:["鳥取県","鳥取","とっとりけん","とっとり"],hint:"砂丘が有名",hard:true,mult:3},
+  {q:"日本で最も面積が小さい都道府県はどこ？",a:["香川県","香川","かがわけん","かがわ"],hint:"讃岐うどんの産地",hard:true,mult:3},
+  {q:"「越後上布」の織物が有名な日本海側の豪雪県はどこ？",a:["新潟県","新潟","にいがたけん","にいがた"],hint:"コシヒカリの産地",hard:true,mult:4},
+  {q:"「津軽三味線」発祥の地でリンゴ生産量日本一の県はどこ？",a:["青森県","青森","あおもりけん","あおもり"],hint:"ねぶた祭り",hard:true,mult:3},
+  {q:"日本三景のひとつ「天橋立」がある府はどこ？",a:["京都府","京都","きょうとふ","きょうと"],hint:"舞鶴もある",hard:true,mult:3},
+  {q:"日本一長い信濃川が流れる日本海側最大の県はどこ？",a:["新潟県","新潟","にいがたけん","にいがた"],hint:"佐渡島がある",hard:true,mult:4},
+  {q:"「めんたいこ（明太子）」の発祥地として知られる県はどこ？",a:["福岡県","福岡","ふくおかけん","ふくおか"],hint:"太宰府天満宮がある",hard:true,mult:3},
+  {q:"「南部鉄器」と「わんこそば」で有名な東北の県はどこ？",a:["岩手県","岩手","いわてけん","いわて"],hint:"本州最大の面積",hard:true,mult:3},
+  {q:"「伊勢神宮」がある県はどこ？",a:["三重県","三重","みえけん","みえ"],hint:"伊勢えびも名物",hard:true,mult:3},
+  {q:"「阿蘇山」のある大型カルデラで有名な県はどこ？",a:["熊本県","熊本","くまもとけん","くまもと"],hint:"くまモンの故郷",hard:true,mult:3},
+];
+
+// ═══════════════ STATE ═══════════════
+let coins=0,owned=new Set(['nose_std','wing_std','eng_std','wpn_std','boost_none','shield_none','cpit_std']);
+let cfg={nose:'nose_std',wing:'wing_std',engine:'eng_std',weapon:'wpn_std',booster:'boost_none',shield:'shield_none',cockpit:'cpit_std',color:'#ffe066',name:'ACE PILOT'};
+let qs=[],cur=0,sc=0,hp=5,tmr=null,tLeft=0,fired=false,sessionCoins=0;
+let isHardQ=false,hardMult=1;
+let currentMode='',currentRegion='';
+let totalQ=10;
+let animId=null,starsArr=[];
+let exhaustAnims={};
+
+// クリア記録
+let clearedStages=new Set();
+
+// 連続正答ストリーク（全国・知識モードのみ）
+let streak=0,bestStreak=0;
+
+const canvas=document.getElementById('bg'),ctx=canvas.getContext('2d');
+
+// ripple
+document.getElementById('app').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const r=document.createElement('span');r.className='ripple';
+  const rect=btn.getBoundingClientRect(),size=Math.max(rect.width,rect.height);
+  r.style.width=r.style.height=size+'px';r.style.left=(e.clientX-rect.left-size/2)+'px';r.style.top=(e.clientY-rect.top-size/2)+'px';
+  btn.appendChild(r);setTimeout(()=>r.remove(),600);
+});
+document.getElementById('overlay-yes').onclick=()=>{document.getElementById('home-overlay').classList.remove('show');clearInterval(tmr);stopExhaust();goTop();};
+document.getElementById('overlay-no').onclick=()=>{document.getElementById('home-overlay').classList.remove('show');if(!fired)resumeTimer();};
+function confirmHome(){clearInterval(tmr);document.getElementById('home-overlay').classList.add('show');}
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function isStreakMode(){return STREAK_MODES.includes(currentRegion)||currentMode==='knowledge';}
+
+// ═══════════════ PLANE SVG ═══════════════
+function planeSVG(c2,size=54){
+  const C=c2.color||'#ffe066',W=c2.wing||'wing_std',N=c2.nose||'nose_std',E=c2.engine||'eng_std',WP=c2.weapon||'wpn_std';
+  const B=c2.booster||'boost_none',SH=c2.shield||'shield_none',CP=c2.cockpit||'cpit_std';
+  const wMap={
+    wing_std:   `<polygon points="27,30 6,46 11,50 27,38 43,50 48,46" fill="${C}" opacity=".72"/>`,
+    wing_sweep: `<polygon points="27,24 3,48 9,50 27,36 45,50 51,48" fill="${C}" opacity=".72"/><polygon points="27,24 3,48 9,50 27,36 45,50 51,48" fill="${C}" opacity=".3" transform="scale(.85) translate(3.5,8)"/>`,
+    wing_canard:`<polygon points="27,30 6,46 11,50 27,38 43,50 48,46" fill="${C}" opacity=".72"/><polygon points="27,18 14,25 16,29 27,22 38,29 40,25" fill="${C}" opacity=".6"/>`,
+    wing_var:   `<polygon points="27,26 1,52 7,54 27,38 47,54 53,52" fill="${C}" opacity=".72"/><polygon points="27,16 11,22 13,26 27,20 41,26 43,22" fill="${C}" opacity=".55"/>`,
+    wing_double:`<polygon points="27,30 6,46 11,50 27,38 43,50 48,46" fill="${C}" opacity=".72"/><polygon points="27,24 8,38 13,41 27,32 41,41 46,38" fill="${C}" opacity=".55"/>`,
+    wing_stealth:`<polygon points="27,26 2,44 8,46 27,34 46,46 52,44" fill="${C}" opacity=".55"/><line x1="2" y1="44" x2="52" y2="44" stroke="${C}" stroke-width="1" opacity=".4"/>`,
+    wing_wide:  `<polygon points="27,28 0,50 6,54 27,40 48,54 54,50" fill="${C}" opacity=".75"/>`,
+    wing_blade: `<polygon points="27,24 3,46 9,50 27,36 45,50 51,46" fill="${C}" opacity=".8"/><line x1="3" y1="46" x2="27" y2="24" stroke="${C}" stroke-width="2" opacity=".6"/><line x1="51" y1="46" x2="27" y2="24" stroke="${C}" stroke-width="2" opacity=".6"/>`,
+  };
+  // booster visual
+  const boostColors={boost_std:'#ff8800',boost_side:'#ff6600',boost_spiral:'#ff4400',boost_rainbow:'#ff00ff',boost_dark:'#8800cc',boost_ice:'#88ddff',boost_nova:'#ffffff'};
+  const bCol=boostColors[B]||'transparent';
+  const boostMap={
+    boost_std:   `<ellipse cx="12" cy="46" rx="4" ry="6" fill="${bCol}" opacity=".7"/><ellipse cx="42" cy="46" rx="4" ry="6" fill="${bCol}" opacity=".7"/>`,
+    boost_side:  `<polygon points="8,40 1,48 8,52 14,44" fill="${bCol}" opacity=".7"/><polygon points="46,40 53,48 46,52 40,44" fill="${bCol}" opacity=".7"/>`,
+    boost_spiral:`<circle cx="10" cy="46" r="5" fill="none" stroke="${bCol}" stroke-width="1.5" opacity=".8"/><circle cx="44" cy="46" r="5" fill="none" stroke="${bCol}" stroke-width="1.5" opacity=".8"/>`,
+    boost_rainbow:`<ellipse cx="10" cy="46" rx="5" ry="7" fill="url(#rg)" opacity=".8"/><ellipse cx="44" cy="46" rx="5" ry="7" fill="url(#rg)" opacity=".8"/>`,
+    boost_dark:  `<ellipse cx="10" cy="46" rx="5" ry="7" fill="#440066" opacity=".8"/><ellipse cx="44" cy="46" rx="5" ry="7" fill="#440066" opacity=".8"/>`,
+    boost_ice:   `<polygon points="10,39 7,46 10,53 13,46" fill="${bCol}" opacity=".8"/><polygon points="44,39 41,46 44,53 47,46" fill="${bCol}" opacity=".8"/>`,
+    boost_nova:  `<ellipse cx="10" cy="46" rx="6" ry="8" fill="${bCol}" opacity=".9"/><ellipse cx="44" cy="46" rx="6" ry="8" fill="${bCol}" opacity=".9"/>`,
+  };
+  // shield visual
+  const shieldMap={
+    shield_basic: `<ellipse cx="27" cy="28" rx="16" ry="18" fill="none" stroke="#4488ff" stroke-width="1" opacity=".35"/>`,
+    shield_force: `<polygon points="27,10 40,18 40,36 27,44 14,36 14,18" fill="none" stroke="#44ffaa" stroke-width="1.2" opacity=".4"/>`,
+    shield_mirror:`<ellipse cx="27" cy="28" rx="16" ry="18" fill="none" stroke="#ffffff" stroke-width="1" opacity=".3"/><ellipse cx="27" cy="28" rx="12" ry="14" fill="none" stroke="#aaaaff" stroke-width=".5" opacity=".25"/>`,
+    shield_dark:  `<ellipse cx="27" cy="28" rx="16" ry="18" fill="none" stroke="#8800cc" stroke-width="1.5" opacity=".4"/>`,
+    shield_holy:  `<circle cx="27" cy="28" r="18" fill="none" stroke="#ffdd44" stroke-width="1" opacity=".4"/><circle cx="27" cy="28" r="14" fill="none" stroke="#ffaa00" stroke-width=".5" opacity=".25"/>`,
+    shield_ice:   `<polygon points="27,10 40,18 40,36 27,44 14,36 14,18" fill="none" stroke="#88ddff" stroke-width="1.2" opacity=".45"/>`,
+    shield_omega: `<polygon points="27,10 40,18 40,36 27,44 14,36 14,18" fill="none" stroke="#ff00ff" stroke-width="1.5" opacity=".5"/><ellipse cx="27" cy="28" rx="16" ry="18" fill="none" stroke="#ffff00" stroke-width=".8" opacity=".3"/>`,
+  };
+  // cockpit color accent
+  const cockpitAccents={cpit_ace:'#ffe066',cpit_ghost:'#aa88ff',cpit_hunter:'#ff8800',cpit_berserker:'#ff4444',cpit_scholar:'#44ffaa',cpit_legend:'#ffd700',cpit_omega:'#ff00ff'};
+  const cpCol=cockpitAccents[CP]||'#88ccff';
+  const cockpit=`<ellipse cx="27" cy="22" rx="3.5" ry="5" fill="${cpCol}" opacity=".82"/>`;
+  const defs=`<defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff0000"/><stop offset="33%" stop-color="#00ff00"/><stop offset="66%" stop-color="#0000ff"/><stop offset="100%" stop-color="#ff00ff"/></linearGradient></defs>`;
+  const nMap={
+    nose_std:`<polygon points="27,4 33,22 27,18 21,22" fill="${C}" opacity=".95"/>`,
+    nose_blade:`<polygon points="27,2 31,22 27,16 23,22" fill="${C}" opacity=".95"/><polygon points="27,2 29,14 27,12 25,14" fill="#ff6600" opacity=".8"/>`,
+    nose_plasma:`<polygon points="27,3 32,21 27,17 22,21" fill="${C}" opacity=".95"/><circle cx="27" cy="9" r="4.5" fill="#88aaff" opacity=".75"/><circle cx="27" cy="9" r="2" fill="#ffffff" opacity=".6"/>`,
+    nose_rail:`<polygon points="27,1 30,22 27,18 24,22" fill="${C}" opacity=".95"/><rect x="25.5" y="1" width="3" height="15" fill="#ccccff" opacity=".8" rx="1"/>`,
+  };
+  const eMap={
+    eng_std:`<rect x="22" y="40" width="10" height="9" fill="${C}" opacity=".52" rx="2"/>`,
+    eng_after:`<rect x="21" y="38" width="12" height="11" fill="${C}" opacity=".55" rx="2"/><polygon points="22,49 24,58 27,52 30,58 32,49" fill="#ff8800" opacity=".8"/>`,
+    eng_ion:`<rect x="21" y="37" width="12" height="12" fill="${C}" opacity=".55" rx="3"/><polygon points="22,49 24,60 27,53 30,60 32,49" fill="#44aaff" opacity=".85"/><circle cx="27" cy="43" r="3" fill="#88ccff" opacity=".6"/>`,
+    eng_hyper:`<rect x="20" y="35" width="14" height="14" fill="${C}" opacity=".55" rx="3"/><polygon points="21,49 24,63 27,55 30,63 33,49" fill="#cc44ff" opacity=".85"/><circle cx="27" cy="41" r="4" fill="#ee88ff" opacity=".6"/>`,
+  };
+  const wpMap={
+    wpn_std:``,
+    wpn_mis:`<rect x="10" y="32" width="6" height="14" fill="${C}" opacity=".7" rx="1"/><polygon points="10,32 13,26 16,32" fill="${C}" opacity=".8"/><rect x="38" y="32" width="6" height="14" fill="${C}" opacity=".7" rx="1"/><polygon points="38,32 41,26 44,32" fill="${C}" opacity=".8"/>`,
+    wpn_beam:`<line x1="14" y1="26" x2="14" y2="46" stroke="#ff88ff" stroke-width="3" opacity=".7" stroke-linecap="round"/><circle cx="14" cy="25" r="3" fill="#ff44ff" opacity=".8"/><line x1="40" y1="26" x2="40" y2="46" stroke="#ff88ff" stroke-width="3" opacity=".7" stroke-linecap="round"/><circle cx="40" cy="25" r="3" fill="#ff44ff" opacity=".8"/>`,
+    wpn_nova:`<circle cx="12" cy="34" r="6" fill="none" stroke="#ffaa00" stroke-width="1.5" opacity=".7"/><circle cx="12" cy="34" r="3" fill="#ffcc44" opacity=".7"/><circle cx="42" cy="34" r="6" fill="none" stroke="#ffaa00" stroke-width="1.5" opacity=".7"/><circle cx="42" cy="34" r="3" fill="#ffcc44" opacity=".7"/>`,
+  };
+  const body=`<polygon points="27,18 33,37 27,33 21,37" fill="${C}" opacity=".88"/>`;
+  return `<svg width="${size}" height="${Math.round(size*1.07)}" viewBox="0 0 54 58">${defs}${eMap[E]||eMap.eng_std}${wMap[W]||wMap.wing_std}${body}${wpMap[WP]||''}${boostMap[B]||''}${shieldMap[SH]||''}${nMap[N]||nMap.nose_std}${cockpit}</svg>`;
+}
+
+// ═══════════════ COCKPIT ═══════════════
+function updateCockpit(){updateCockpitOn('cockpit-plane','cockpit-pilot','exhaust-canvas','cockpit-area',80);startExhaust();}
+function updateHomeCockpit(){updateCockpitOn('home-cockpit-plane','home-cockpit-pilot','home-exhaust-canvas','home-cockpit-area',72);startExhaustOn('home-exhaust-canvas','home-cockpit-area');}
+function updateHangarCockpit(){updateCockpitOn('hangar-cockpit-plane','hangar-cockpit-pilot','hangar-exhaust-canvas','hangar-cockpit-area',68);startExhaustOn('hangar-exhaust-canvas','hangar-cockpit-area');}
+function updateCockpitOn(planeId,pilotId,canvasId,areaId,size){
+  const el=document.getElementById(planeId);if(!el)return;
+  el.innerHTML=planeSVG(cfg,size);
+  const pilot=document.getElementById(pilotId);
+  if(pilot){pilot.textContent=cfg.name;pilot.style.color=cfg.color;}
+}
+function startExhaust(){startExhaustOn('exhaust-canvas','cockpit-area');}
+function stopExhaust(){stopExhaustOn('exhaust-canvas');}
+
+function getEngColor(){
+  const e=cfg.engine;
+  return e==='eng_ion'?'#44aaff':e==='eng_hyper'?'#cc44ff':e==='eng_after'?'#ff8800':
+         e==='eng_plasma'?'#44ddff':e==='eng_dark'?'#6600aa':e==='eng_nova'?'#ffffff':
+         e==='eng_rainbow'?['#ff0000','#ff8800','#ffff00','#00ff00','#0088ff','#8800ff'][Math.floor(Date.now()/200)%6]:'#ffe066';
+}
+
+function getBoosterColor(){
+  const b=cfg.booster;
+  const cols={boost_std:'#ff8800',boost_side:'#ff6600',boost_spiral:'#ff4400',boost_rainbow:null,boost_dark:'#8800cc',boost_ice:'#88ddff',boost_nova:'#ffffff'};
+  return cols[b]||null;
+}
+function startExhaustOn(canvasId,areaId){
+  stopExhaustOn(canvasId);
+  const cv=document.getElementById(canvasId);
+  if(!cv)return;
+  const area=document.getElementById(areaId);
+  cv.width=area?area.offsetWidth:600;cv.height=area?area.offsetHeight:100;
+  const c2=cv.getContext('2d');
+  const particles=[];
+  const cx=cv.width/2,cy=cv.height-8;
+  const engColor=getEngColor();
+  function loop(){
+    c2.clearRect(0,0,cv.width,cv.height);
+    if(Math.random()<.6)particles.push({x:cx+(Math.random()-.5)*10,y:cy,vx:(Math.random()-.5)*.5,vy:Math.random()*1.5+.5,life:1,size:Math.random()*3+2,col:null});
+    const bCol2=getBoosterColor();
+    if(bCol2&&Math.random()<.5){
+      const side=Math.random()<.5?-1:1;
+      const bx=cx+side*(cv.width*.18);
+      particles.push({x:bx+(Math.random()-.5)*6,y:cy,vx:side*(Math.random()*.8+.3),vy:Math.random()*.8+.3,life:1,size:Math.random()*2.5+1.5,col:cfg.booster==='boost_rainbow'?['#ff4444','#ff8800','#ffff00','#44ff44','#4488ff','#ff44ff'][Math.floor(Math.random()*6)]:bCol2});
+    }
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.life-=.04;p.size*=.97;
+      if(p.life<=0){particles.splice(i,1);continue;}
+      const alpha=Math.floor(p.life*255).toString(16).padStart(2,'0');
+      c2.beginPath();c2.arc(p.x,p.y,p.size,0,Math.PI*2);c2.fillStyle=(p.col||engColor)+alpha;c2.fill();
+    }
+    exhaustAnims[canvasId]=requestAnimationFrame(loop);
+  }
+  loop();
+}
+function stopExhaustOn(canvasId){
+  if(exhaustAnims[canvasId]){cancelAnimationFrame(exhaustAnims[canvasId]);delete exhaustAnims[canvasId];}
+  const cv=document.getElementById(canvasId);
+  if(cv){const c2=cv.getContext('2d');c2.clearRect(0,0,cv.width,cv.height);}
+}
+function stopAllExhausts(){Object.keys(exhaustAnims).forEach(k=>stopExhaustOn(k));}
+
+// ═══════════════ SHOP / HANGAR ═══════════════
+function buildShop(){
+  document.getElementById('shop-coins-lbl').textContent=`💰 ${coins} COINS`;
+  const types=['nose','wing','engine','weapon','booster','shield','cockpit'];
+  const typeLabels={nose:'NOSE — レーザー',wing:'WING — 翼形状',engine:'ENGINE — エンジン',weapon:'WEAPON — 武装爆発',booster:'BOOSTER — 補助噴射',shield:'SHIELD — シールド',cockpit:'COCKPIT — パイロット特殊効果'};
+  const el=document.getElementById('shop-content');
+  el.innerHTML=types.map(t=>{
+    const parts=PARTS.filter(p=>p.type===t&&p.price>0);
+    if(!parts.length)return '';
+    const cards=parts.map(p=>{
+      const isOwned=owned.has(p.id),canBuy=!isOwned&&coins>=p.price;
+      const cls=isOwned?'bought':canBuy?'buy':'cant';
+      const txt=isOwned?'OWNED':canBuy?`BUY ${p.price}c`:`${p.price}c`;
+      return `<div class="shop-card${isOwned?' owned':''}"><div class="sc-name">${p.name}</div><div class="sc-desc">${p.desc}</div><button class="sc-btn ${cls}" onclick="buyPart('${p.id}')">${txt}</button></div>`;
+    }).join('');
+    return `<div><div style="font-family:'Orbitron',monospace;font-size:9px;color:#5555aa;letter-spacing:2px;margin-bottom:7px;">${typeLabels[t]}</div><div class="shop-grid">${cards}</div></div>`;
+  }).join('');
+}
+function buyPart(id){
+  const p=PARTS.find(x=>x.id===id);
+  if(!p||owned.has(p.id)||coins<p.price)return;
+  coins-=p.price;owned.add(p.id);buildShop();
+}
+function buildHangar(){
+  ['nose','wing','engine','weapon','booster','shield','cockpit'].forEach(t=>{
+    document.getElementById('grid-'+t).innerHTML=PARTS.filter(p=>p.type===t).map(p=>{
+      const isSel=(t==='engine'?cfg.engine:t==='weapon'?cfg.weapon:cfg[t])===p.id,isOwned=owned.has(p.id);
+      return `<div class="part-opt${isSel?' sel':''}${!isOwned?' locked':''}" onclick="selectPart('${t}','${p.id}')">
+        ${!isOwned?`<span class="locked-tag">🔒</span>`:''}
+        <div class="pname">${p.name}</div><div class="plabel">${p.price===0?'FREE':p.price+'c'}</div>
+      </div>`;
+    }).join('');
+  });
+  document.getElementById('color-grid').innerHTML=COLORS.map(c=>`<div class="color-opt${cfg.color===c?' sel':''}" style="background:${c};" onclick="selColor('${c}')"></div>`).join('');
+  document.getElementById('pilot-name').value=cfg.name;
+  updateHangarPreview();
+}
+function selectPart(t,id){if(!owned.has(id))return;if(t==='engine')cfg.engine=id;else if(t==='weapon')cfg.weapon=id;else if(t==='booster')cfg.booster=id;else if(t==='shield')cfg.shield=id;else if(t==='cockpit')cfg.cockpit=id;else cfg[t]=id;buildHangar();}
+function selColor(c){cfg.color=c;buildHangar();}
+function updateHangarPreview(){
+  document.getElementById('preview-plane').innerHTML=planeSVG(cfg,72);
+  document.getElementById('preview-name-lbl').textContent=document.getElementById('pilot-name').value||'ACE PILOT';
+  const np=PARTS.find(p=>p.id===cfg.nose),wp=PARTS.find(p=>p.id===cfg.weapon),ep=PARTS.find(p=>p.id===cfg.engine),wgp=PARTS.find(p=>p.id===cfg.wing);
+  const bp=PARTS.find(p=>p.id===cfg.booster),sp=PARTS.find(p=>p.id===cfg.shield),cp2=PARTS.find(p=>p.id===cfg.cockpit);
+  document.getElementById('preview-stat-lbl').textContent=`LASER: ${np?.effect?.replace('laser_','').toUpperCase()||'STD'}  WEAPON: ${wp?.name||'—'}\nENGINE: ${ep?.name||'—'}  WING: ${wgp?.name||'—'}\nBOOSTER: ${bp?.name||'—'}  SHIELD: ${sp?.name||'—'}\nCOCKPIT: ${cp2?.name||'—'}`;
+}
+function saveHangar(){cfg.name=document.getElementById('pilot-name').value||'ACE PILOT';goTop();}
+document.addEventListener('input',e=>{if(e.target.id==='pilot-name')updateHangarPreview();});
+
+// ═══════════════ SCREEN NAV ═══════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.style.display='none';});
+  const s=document.getElementById(id);s.style.display='flex';s.classList.add('active');
+  if(id==='game-screen'){requestAnimationFrame(()=>requestAnimationFrame(()=>{startStars();updateCockpit();}));}
+  else if(id==='top-screen'){requestAnimationFrame(()=>requestAnimationFrame(()=>updateHomeCockpit()));}
+  else if(id==='hangar-screen'){requestAnimationFrame(()=>requestAnimationFrame(()=>updateHangarCockpit()));}
+  else{stopAllExhausts();}
+  if(id!=='game-screen'){stopStars();}
+}
+function updateClearMarks(){
+  Object.keys(REGION_GROUPS).forEach(key=>{
+    const el=document.getElementById('cm-'+key);
+    if(el)el.textContent=clearedStages.has(key)?'✅':'';
+    const btn=document.getElementById('btn-'+key);
+    if(btn){if(clearedStages.has(key))btn.classList.add('cleared');else btn.classList.remove('cleared');}
+  });
+}
+function updateStreakDisplay(){
+  document.getElementById('top-streak').textContent=streak;
+  document.getElementById('top-best').textContent=`BEST: ${bestStreak}`;
+}
+function goTop(){
+  showScreen('top-screen');
+  document.getElementById('top-coins').textContent=`💰 ${coins} COINS`;
+  document.getElementById('top-preview').innerHTML='';
+  updateClearMarks();
+  updateStreakDisplay();
+}
+function goHangar(){showScreen('hangar-screen');buildHangar();}
+function goShop(){showScreen('shop-screen');buildShop();}
+
+// ═══════════════ MODE STARTERS ═══════════════
+function startMapMode(region){
+  currentMode='map';currentRegion=region;
+  const allImgs=Object.values(PREF_IMAGES);
+  let pool;
+  if(region==='all'){
+    pool=shuffle(allImgs);
+    const imgQs=pool.slice(0,9).map(p=>({img:p.img,q:'この形の都道府県はどこ？',a:p.answers,hint:p.name+'の形です'}));
+    const hard=shuffle([...KNOWLEDGE_HARD])[0];
+    const last=pool[9]||pool[0];
+    qs=[...imgQs.slice(0,8),hard,{img:last.img,q:'この形の都道府県はどこ？',a:last.answers,hint:last.name+'の形です'}];
+    totalQ=10;
+  } else {
+    const regions=REGION_GROUPS[region]||[region];
+    pool=shuffle(allImgs.filter(p=>regions.includes(p.region)));
+    qs=pool.map(p=>({img:p.img,q:'この形の都道府県はどこ？',a:p.answers,hint:p.name+'の形です'}));
+    totalQ=qs.length;
+  }
+  launchGame();
+}
+function startKnowledgeMode(type){
+  currentMode='knowledge';currentRegion=type;
+  if(type==='hard'){qs=shuffle([...KNOWLEDGE_HARD]).map(q=>({...q}));totalQ=qs.length;}
+  else{qs=shuffle([...KNOWLEDGE_NORMAL,...KNOWLEDGE_HARD]).slice(0,10);totalQ=10;}
+  launchGame();
+}
+function launchGame(){
+  hp=5;sc=0;cur=0;fired=false;sessionCoins=0;
+  const badge=document.getElementById('mode-badge');
+  const regionNames={all:'🗾 全国',hokkaido_tohoku:'🏔❄ 北海道・東北',kanto:'🗼 関東',chubu:'🗻 中部',kinki:'⛩ 近畿',chugoku:'🏯 中国',shikoku:'🍊 四国',kyushu_okinawa:'🌋🌺 九州・沖縄',normal:'📚 知識',hard:'⚡ 難問'};
+  const rname=regionNames[currentRegion]||currentRegion;
+  if(currentMode==='map'){badge.textContent=rname;badge.style.cssText='background:#1a1a4a;border:1px solid #4444aa;color:#aaaaff;font-family:Orbitron,monospace;font-size:8px;padding:2px 7px;border-radius:10px;letter-spacing:1px;';}
+  else{badge.textContent=rname;badge.style.cssText='background:#0a1a0a;border:1px solid #3a8a6a;color:#5dcaa5;font-family:Orbitron,monospace;font-size:8px;padding:2px 7px;border-radius:10px;letter-spacing:1px;';}
+  updateStreakHUD();
+  showScreen('game-screen');buildHPBar();showQ();
+}
+function retryGame(){if(currentMode==='map')startMapMode(currentRegion);else startKnowledgeMode(currentRegion);}
+
+function updateStreakHUD(){
+  const el=document.getElementById('streak-hud');
+  if(isStreakMode()){el.textContent=`🔥${streak}`;el.style.display='';}
+  else{el.textContent='';el.style.display='none';}
+}
+
+// ═══════════════ GAME CORE ═══════════════
+function buildHPBar(){document.getElementById('hp-bar').innerHTML=Array(5).fill(0).map((_,i)=>`<div class="hp-pip${i>=hp?' dead':''}"></div>`).join('');}
+
+function showQ(){
+  fired=false;
+  const q=qs[cur];isHardQ=!!q.hard;hardMult=q.mult||1;
+  if(isHardQ){
+    const banner=document.getElementById('hard-banner');
+    document.getElementById('hard-reward-txt').textContent=`正解でコイン ${hardMult}倍！`;
+    banner.classList.add('show');spawnHardBG();
+    const closeBanner=()=>{banner.classList.remove('show');banner.onclick=null;document.removeEventListener('keydown',bannerKey);startQ(q);};
+    const bannerKey=(ev)=>{if(ev.key==='Enter')closeBanner();};
+    banner.onclick=closeBanner;
+    document.addEventListener('keydown',bannerKey);
+  } else startQ(q);
+}
+function startQ(q){
+  document.getElementById('stage-lbl').textContent=`Q${cur+1}/${totalQ}`;
+  document.getElementById('q-num').textContent=isHardQ?`⚠ HARD Q${cur+1} ⚠`:`QUESTION ${cur+1}`;
+  document.getElementById('q-text').textContent=q.q;
+  const cpP=PARTS.find(p=>p.id===cfg.cockpit)||{};
+  document.getElementById('q-hint').textContent=cpP.autoHint?`HINT: ${q.hint}`:'';
+  document.getElementById('answer-input').value='';
+  document.getElementById('answer-input').disabled=false;
+  document.getElementById('feedback').textContent='';
+  document.getElementById('score-lbl').textContent=`${sc}PT`;
+  document.getElementById('coin-lbl').textContent=`💰${coins}`;
+  const img=document.getElementById('q-img'),iw=document.getElementById('q-img-wrap');
+  if(q.img){img.src=q.img;iw.style.display='flex';}else{img.src='';iw.style.display='none';}
+  const panel=document.getElementById('quiz-panel');
+  panel.style.transform='scale(1)';panel.style.opacity='1';
+  if(isHardQ){panel.style.border='2px solid #e24b4b';panel.style.background='#1a0808';document.getElementById('q-num').style.color='#e24b4b';}
+  else{panel.style.border='1.5px solid #2e2e6e';panel.style.background='#0f0f2e';document.getElementById('q-num').style.color='#534ab7';}
+  startTimer();document.getElementById('answer-input').focus();
+}
+function startTimer(){clearInterval(tmr);tLeft=15;updateTimerUI();tmr=setInterval(()=>tickTimer(),100);}
+function resumeTimer(){tmr=setInterval(()=>tickTimer(),100);}
+function tickTimer(){
+  tLeft=Math.max(0,tLeft-.1);updateTimerUI();
+  const ratio=1-(tLeft/15);document.getElementById('quiz-panel').style.transform=`scale(${1+ratio*.28})`;
+  const col=tLeft<=5?'#e24b4b':tLeft<=8?'#ef9f27':'#ffe066';
+  document.getElementById('timer-bar').style.background=col;
+  document.getElementById('countdown-num').style.color=isHardQ&&tLeft>8?'#e24b4b':col;
+  if(tLeft<=0){clearInterval(tmr);timeOut();}
+}
+function updateTimerUI(){document.getElementById('timer-bar').style.width=Math.max(0,tLeft/15*100)+'%';document.getElementById('countdown-num').textContent=Math.ceil(tLeft);}
+
+function timeOut(){
+  if(fired)return;fired=true;
+  document.getElementById('answer-input').disabled=true;
+  hp=Math.max(0,hp-1);buildHPBar();
+  // ストリーク切断
+  if(isStreakMode()&&streak>0){
+    streak=0;updateStreakHUD();
+  }
+  damageEffect();
+  setFB(`TIME OUT`,'#e24b4b');
+  document.getElementById('quiz-panel').style.border='1.5px solid #e24b4b';
+  showAnswerReveal(qs[cur].a[0]);
+  setTimeout(()=>{hideAnswerReveal();nextQ();},2800);
+}
+function damageEffect(){
+  const sh=cfg.shield;
+  if(sh==='shield_basic'){flash('shield-basic-flash');}
+  else if(sh==='shield_force'){flash('dmg-flash');spawnHexShield();}
+  else if(sh==='shield_mirror'){flash('shield-mirror-flash');}
+  else if(sh==='shield_dark'){flash('shield-dark-flash');spawnDarkRipple();}
+  else if(sh==='shield_holy'){flash('shield-holy-flash');spawnHolyRing();}
+  else if(sh==='shield_ice'){flash('shield-ice-flash');spawnIceCrack();}
+  else if(sh==='shield_omega'){flash('dmg-flash');spawnHexShield();spawnHolyRing();}
+  else{flash('dmg-flash');addCrack();}
+  const panel=document.getElementById('quiz-panel');
+  let n=0;const iv=setInterval(()=>{const r=1-(tLeft/15),b=1+r*.28;panel.style.transform=`scale(${b}) translateX(${n%2===0?-8:8}px)`;n++;if(n>7){clearInterval(iv);panel.style.transform=`scale(${b})`;}},45);
+  spawnDebris(22,'#e24b4b');
+}
+function addCrack(){
+  const cv=document.createElement('canvas');cv.className='screen-crack';cv.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:24;';
+  const app=document.getElementById('app');cv.width=app.offsetWidth;cv.height=app.offsetHeight;
+  const c2=cv.getContext('2d');c2.strokeStyle='rgba(226,75,75,.55)';c2.lineWidth=1.5;
+  const sx=cv.width*.5,sy=cv.height*.3;
+  for(let i=0;i<5;i++){c2.beginPath();c2.moveTo(sx,sy);let x=sx,y=sy;for(let j=0;j<5;j++){x+=(Math.random()-.4)*80;y+=Math.random()*60+20;c2.lineTo(x,y);}c2.stroke();}
+  app.appendChild(cv);setTimeout(()=>cv.remove(),1700);
+}
+function setFB(txt,col){const el=document.getElementById('feedback');el.textContent=txt;el.style.color=col;}
+
+function fire(){
+  if(fired)return;
+  const inp=document.getElementById('answer-input');
+  const val=inp.value.trim();if(!val)return;
+  const ok=qs[cur].a.some(a=>a===val);
+  spawnTextBullet(val,ok);
+  if(ok){
+    fired=true;clearInterval(tmr);inp.disabled=true;
+    // ストリーク更新
+    if(isStreakMode()){
+      streak++;
+      if(streak>bestStreak)bestStreak=streak;
+      updateStreakHUD();
+      if(streak>0&&streak%5===0)showStreakPop(streak);
+    }
+    setTimeout(()=>{
+      bigExplosion();sc++;
+      const cpPart=PARTS.find(p=>p.id===cfg.cockpit)||{};
+      const timeMult=cpPart.timeBonus||1;
+      const coinAdd=cpPart.coinBonus||(cpPart.streakBonus&&isStreakMode()?Math.floor(streak/3):0)||0;
+      const reward=Math.round((10+Math.floor(tLeft*timeMult))*hardMult)+coinAdd;
+      coins+=reward;sessionCoins+=reward;
+      document.getElementById('coin-lbl').textContent=`💰${coins}`;
+      showCoinPopGame(`+${reward}💰${isHardQ?` ×${hardMult}!`:''}`);
+      setFB(isHardQ?`HARD CLEAR!  +${reward}💰`:'TARGET DESTROYED!',isHardQ?'#ef9f27':'#62d084');
+      flash('correct-flash');setTimeout(()=>nextQ(),1600);
+    },380);
+  } else {
+    inp.value='';setFB('MISS...  もう一度！','#e24b4b');shakePanel();
+    // 地方モードでは不正解でストリーク切断しない（地方はストリーク対象外）
+    if(isStreakMode()&&streak>0){streak=0;updateStreakHUD();}
+    if(!document.getElementById('q-hint').textContent)document.getElementById('q-hint').textContent=`HINT: ${qs[cur].hint}`;
+    setTimeout(()=>inp.focus(),500);
+  }
+}
+
+function showStreakPop(n){
+  const p=document.createElement('div');p.className='streak-pop';
+  p.textContent=`🔥 ${n} STREAK!`;p.style.color='#ef9f27';
+  const ar=document.getElementById('app').getBoundingClientRect();
+  p.style.left='50%';p.style.top='40%';p.style.transform='translateX(-50%)';
+  document.getElementById('app').appendChild(p);setTimeout(()=>p.remove(),1600);
+}
+
+function spawnTextBullet(text,ok){
+  const app=document.getElementById('app'),ar=app.getBoundingClientRect();
+  const cp=document.getElementById('cockpit-plane').getBoundingClientRect();
+  const el=document.createElement('div');el.className='text-bullet';el.textContent=text;
+  el.style.fontSize=(ok?17:13)+'px';
+  el.style.left=(cp.left-ar.left+cp.width/2)+'px';
+  el.style.top=(cp.top-ar.top)+'px';
+  const np=PARTS.find(p=>p.id===cfg.nose),eff=np?.effect||'laser_std';
+  if(!ok){el.style.color='#e24b4b';el.style.textShadow='0 0 6px #e24b4b';el.style.setProperty('--dur','.4s');el.style.setProperty('--travel','-100px');app.appendChild(el);setTimeout(()=>el.remove(),450);return;}
+  if(eff==='laser_fire'){el.style.color='#ff6600';el.style.textShadow='0 0 8px #ff6600,0 0 18px #ff3300,0 0 30px #ff0000';}
+  else if(eff==='laser_plasma'){el.style.color='#88aaff';el.style.textShadow='0 0 8px #88aaff,0 0 20px #4466ff';spawnElectric(ar);}
+  else if(eff==='laser_rail'){el.style.color='#fff';el.style.textShadow='0 0 4px #fff,0 0 12px #aaaaff';el.style.letterSpacing='3px';railGunShake();}
+  else if(eff==='laser_drill'){el.style.color='#ff9900';el.style.textShadow='0 0 6px #ff9900,0 0 14px #ff6600';el.style.animation='tblt .5s ease-in forwards';el.style.setProperty('--dur','.5s');el.style.setProperty('--travel','-300px');spawnDrillEffect(ar);}
+  else if(eff==='laser_dark'){el.style.color='#cc44ff';el.style.textShadow='0 0 8px #cc44ff,0 0 20px #660099,0 0 36px #330066';el.style.setProperty('--dur','.55s');el.style.setProperty('--travel','-310px');}
+  else if(eff==='laser_ice'){el.style.color='#aaeeff';el.style.textShadow='0 0 8px #aaeeff,0 0 18px #66ccff,0 0 30px #0088ff';el.style.setProperty('--dur','.45s');el.style.setProperty('--travel','-310px');spawnIceEffect(ar);}
+  else if(eff==='laser_hyper'){el.style.color='#ffffff';el.style.textShadow='0 0 6px #fff,0 0 14px #ff88ff,0 0 28px #88ffff,0 0 44px #ffff00';el.style.letterSpacing='2px';el.style.setProperty('--dur','.3s');el.style.setProperty('--travel','-340px');spawnHyperEffect();}
+  else{el.style.color=cfg.color;el.style.textShadow=`0 0 10px ${cfg.color},0 0 22px ${cfg.color}`;}
+  el.style.setProperty('--dur',eff==='laser_rail'?'.22s':'.5s');el.style.setProperty('--travel','-300px');
+  app.appendChild(el);setTimeout(()=>el.remove(),600);
+}
+function spawnElectric(ar){
+  const app=document.getElementById('app'),cp=document.getElementById('cockpit-plane').getBoundingClientRect();
+  const cx=cp.left-ar.left+cp.width/2,cy=cp.top-ar.top;
+  const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:21;';
+  cv.width=app.offsetWidth;cv.height=app.offsetHeight;app.appendChild(cv);
+  const c2=cv.getContext('2d');let f=0;
+  const iv=setInterval(()=>{c2.clearRect(0,0,cv.width,cv.height);f++;if(f>6){clearInterval(iv);cv.remove();return;}
+    for(let b=0;b<3;b++){c2.strokeStyle=`rgba(100,140,255,${.7-f*.1})`;c2.lineWidth=1.5;c2.beginPath();c2.moveTo(cx,cy);let x=cx,y=cy;while(y>100){x+=(Math.random()-.5)*30;y-=18+Math.random()*18;c2.lineTo(x,y);}c2.stroke();}},38);
+}
+function spawnDrillEffect(ar){
+  const app=document.getElementById('app'),cp=document.getElementById('cockpit-plane').getBoundingClientRect();
+  for(let i=0;i<8;i++){setTimeout(()=>{
+    const p=document.createElement('div');p.className='ep';
+    const ang=((i/8)*Math.PI*2),d=20+i*6;
+    p.style.setProperty('--dx',Math.cos(ang)*d+'px');p.style.setProperty('--dy',-d+'px');p.style.setProperty('--dur','.4s');
+    p.style.background='#ff6600';const sz=4+i*.5;p.style.width=p.style.height=sz+'px';
+    p.style.left=(cp.left-ar.left+cp.width/2-sz/2)+'px';p.style.top=(cp.top-ar.top-sz/2)+'px';
+    app.appendChild(p);setTimeout(()=>p.remove(),450);},i*30);}
+}
+function spawnIceEffect(ar){
+  const app=document.getElementById('app'),cp=document.getElementById('cockpit-plane').getBoundingClientRect();
+  const cx=cp.left-ar.left+cp.width/2,cy=cp.top-ar.top;
+  const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:21;';
+  cv.width=app.offsetWidth;cv.height=app.offsetHeight;app.appendChild(cv);
+  const c2=cv.getContext('2d');let f=0;
+  const iv=setInterval(()=>{c2.clearRect(0,0,cv.width,cv.height);f++;if(f>8){clearInterval(iv);cv.remove();return;}
+    c2.strokeStyle=`rgba(136,221,255,${.7-f*.08})`;c2.lineWidth=1.5;
+    for(let i=0;i<6;i++){const ang=(i/6)*Math.PI*2;c2.beginPath();c2.moveTo(cx,cy);c2.lineTo(cx+Math.cos(ang)*60,cy+Math.sin(ang)*60);c2.stroke();}},40);
+}
+function spawnHyperEffect(){
+  const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;background:rgba(255,255,255,.25);pointer-events:none;z-index:25;animation:fa .3s ease-out forwards;';
+  document.getElementById('app').appendChild(f);setTimeout(()=>f.remove(),350);
+  const f2=document.createElement('div');f2.style.cssText='position:absolute;inset:0;background:rgba(255,0,255,.12);pointer-events:none;z-index:25;animation:fa .5s ease-out forwards;';
+  document.getElementById('app').appendChild(f2);setTimeout(()=>f2.remove(),550);
+}
+function railGunShake(){
+  const p=document.getElementById('quiz-panel');const r=1-(tLeft/15),b=1+r*.28;
+  p.style.transform=`scale(${b}) translateX(-3px)`;setTimeout(()=>{p.style.transform=`scale(${b}) translateX(3px)`;},38);setTimeout(()=>{p.style.transform=`scale(${b})`;},76);
+  const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;background:rgba(200,200,255,.18);pointer-events:none;z-index:25;animation:fa .22s ease-out forwards;';
+  document.getElementById('app').appendChild(f);setTimeout(()=>f.remove(),250);
+}
+function bigExplosion(){
+  const ar=document.getElementById('app').getBoundingClientRect(),pr=document.getElementById('quiz-panel').getBoundingClientRect();
+  const cx=pr.left-ar.left+pr.width/2,cy=pr.top-ar.top+pr.height/2;
+  const wp=PARTS.find(p=>p.id===cfg.weapon),bonus=wp?.xBonus||1;
+  let cols=isHardQ?['#e24b4b','#ef9f27','#ffe066','#ff4400','#ff8800','#fff','#ffcc00']:[cfg.color,'#ffe066','#ef9f27','#fff','#5dcaa5','#7f77dd','#fffacc'];
+  if(cfg.weapon==='wpn_beam')cols=['#ff00ff','#00ffff','#ffff00','#ff8800','#00ff88','#8800ff','#fff'];
+  if(cfg.weapon==='wpn_nova')cols=['#fff','#ffffaa','#ffaa00','#ff5500','#ff0000','#aa00ff','#0088ff'];
+  const rings=cfg.weapon==='wpn_nova'?4:cfg.weapon==='wpn_beam'?3:isHardQ?2:1;
+  for(let r=0;r<rings;r++)setTimeout(()=>{const rw=document.createElement('div');rw.className='ring-wave';rw.style.setProperty('--rc',cols[r]||'#ffe066');rw.style.width=rw.style.height='60px';rw.style.left=cx+'px';rw.style.top=cy+'px';document.getElementById('app').appendChild(rw);setTimeout(()=>rw.remove(),750);},r*110);
+  const cnt=Math.round(55*Math.min(bonus,2.5)),spread=Math.round(150*Math.min(bonus,2));
+  for(let i=0;i<cnt;i++){const p=document.createElement('div');p.className='ep';const ang=(i/cnt)*Math.PI*2+Math.random()*.4,d=30+Math.random()*spread,dur=(.35+Math.random()*.55).toFixed(2);p.style.setProperty('--dx',Math.cos(ang)*d+'px');p.style.setProperty('--dy',Math.sin(ang)*d+'px');p.style.setProperty('--dur',dur+'s');p.style.background=cols[i%cols.length];const sz=3+Math.random()*(12*Math.min(bonus,2));p.style.width=p.style.height=sz+'px';p.style.left=(cx-sz/2)+'px';p.style.top=(cy-sz/2)+'px';document.getElementById('app').appendChild(p);setTimeout(()=>p.remove(),1200);}
+  if(cfg.weapon==='wpn_nova'||isHardQ){const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;background:rgba(255,255,255,.4);pointer-events:none;z-index:28;animation:fa .5s ease-out forwards;';document.getElementById('app').appendChild(f);setTimeout(()=>f.remove(),600);}
+  const panel=document.getElementById('quiz-panel');panel.style.transition='opacity .35s,transform .35s';panel.style.opacity='0';panel.style.transform='scale(1.4)';
+}
+function spawnDebris(n,col){
+  const ar=document.getElementById('app').getBoundingClientRect(),pr=document.getElementById('quiz-panel').getBoundingClientRect();
+  const cx=pr.left-ar.left+pr.width/2,cy=pr.top-ar.top+pr.height/2;
+  for(let i=0;i<n;i++){const p=document.createElement('div');p.className='ep';const ang=Math.random()*Math.PI*2,d=30+Math.random()*100,dur=(.5+Math.random()*.4).toFixed(2);p.style.setProperty('--dx',Math.cos(ang)*d+'px');p.style.setProperty('--dy',Math.sin(ang)*d+'px');p.style.setProperty('--dur',dur+'s');p.style.background=col;const sz=4+Math.random()*7;p.style.width=p.style.height=sz+'px';p.style.left=(cx-sz/2)+'px';p.style.top=(cy-sz/2)+'px';p.style.zIndex=20;document.getElementById('app').appendChild(p);setTimeout(()=>p.remove(),900);}
+}
+function flash(cls){const f=document.createElement('div');f.className=cls;document.getElementById('app').appendChild(f);setTimeout(()=>f.remove(),750);}
+function showCoinPopGame(txt){
+  const p=document.createElement('div');p.className='coin-pop';p.textContent=txt;
+  const ar=document.getElementById('app').getBoundingClientRect(),pr=document.getElementById('quiz-panel').getBoundingClientRect();
+  p.style.left=(pr.left-ar.left+pr.width/2)+'px';p.style.top=(pr.top-ar.top-10)+'px';
+  p.style.transform='translateX(-50%)';p.style.fontSize=isHardQ?'22px':'16px';
+  if(isHardQ)p.style.color='#ef9f27';
+  document.getElementById('app').appendChild(p);setTimeout(()=>p.remove(),1500);
+}
+function shakePanel(){
+  const p=document.getElementById('quiz-panel');const r=1-(tLeft/15),base=1+r*.28;
+  let n=0;const iv=setInterval(()=>{p.style.transform=`scale(${base}) translateX(${n%2===0?-6:6}px)`;n++;if(n>5){clearInterval(iv);p.style.transform=`scale(${base})`;}},50);
+}
+function spawnHexShield(){
+  const app=document.getElementById('app'),ar=app.getBoundingClientRect();
+  const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:26;animation:fa .8s ease-out forwards;';
+  cv.width=app.offsetWidth;cv.height=app.offsetHeight;app.appendChild(cv);
+  const c2=cv.getContext('2d'),cx=cv.width/2,cy=cv.height/2;
+  c2.strokeStyle='#44ffaa';c2.lineWidth=2;
+  const r=130;c2.beginPath();
+  for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/6;i===0?c2.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):c2.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}
+  c2.closePath();c2.stroke();
+  setTimeout(()=>cv.remove(),900);
+}
+function spawnDarkRipple(){
+  const app=document.getElementById('app'),ar=app.getBoundingClientRect();
+  const rw=document.createElement('div');rw.className='ring-wave';
+  rw.style.setProperty('--rc','#8800cc');rw.style.width=rw.style.height='80px';
+  rw.style.left='50%';rw.style.top='50%';
+  app.appendChild(rw);setTimeout(()=>rw.remove(),700);
+}
+function spawnHolyRing(){
+  const app=document.getElementById('app');
+  const rw=document.createElement('div');rw.className='ring-wave';
+  rw.style.setProperty('--rc','#ffd700');rw.style.width=rw.style.height='80px';
+  rw.style.left='50%';rw.style.top='50%';
+  app.appendChild(rw);setTimeout(()=>rw.remove(),700);
+}
+function spawnIceCrack(){addCrack();}
+function spawnHardBG(){
+  const app=document.getElementById('app'),ar=app.getBoundingClientRect(),cols=['#e24b4b','#ef9f27','#ff0000','#ff6600'];
+  for(let i=0;i<24;i++)setTimeout(()=>{const p=document.createElement('div');p.className='ep';const x=Math.random()*ar.width,y=Math.random()*ar.height,ang=Math.random()*Math.PI*2,d=30+Math.random()*80;p.style.setProperty('--dx',Math.cos(ang)*d+'px');p.style.setProperty('--dy',Math.sin(ang)*d+'px');p.style.setProperty('--dur',(.8+Math.random()*.6).toFixed(2)+'s');p.style.background=cols[Math.floor(Math.random()*cols.length)];const sz=4+Math.random()*10;p.style.width=p.style.height=sz+'px';p.style.left=x+'px';p.style.top=y+'px';p.style.zIndex=39;app.appendChild(p);setTimeout(()=>p.remove(),1500);},i*60);
+}
+
+function nextQ(){
+  cur++;
+  const panel=document.getElementById('quiz-panel');
+  panel.style.opacity='1';panel.style.border='1.5px solid #2e2e6e';panel.style.transition='opacity .2s,transform .05s,border .2s';
+  document.getElementById('score-lbl').textContent=`${sc}PT`;
+  if(cur>=totalQ)showResult();else showQ();
+}
+
+function showResult(){
+  clearInterval(tmr);stopExhaust();
+
+  // 地方モードでクリア判定（全問正解 or hp>0）
+  if(currentMode==='map'&&currentRegion!=='all'){
+    const perfect=(sc===totalQ);
+    if(perfect){
+      clearedStages.add(currentRegion);
+    }
+  }
+
+  showScreen('result-screen');
+  document.getElementById('result-score').textContent=`${sc} / ${totalQ}`;
+  document.getElementById('result-coins').textContent=`💰 今回: +${sessionCoins}  合計: ${coins} COINS`;
+  const regionNames={all:'🗾 全国',hokkaido_tohoku:'🏔❄ 北海道・東北',kanto:'🗼 関東',chubu:'🗻 中部',kinki:'⛩ 近畿',chugoku:'🏯 中国',shikoku:'🍊 四国',kyushu_okinawa:'🌋🌺 九州・沖縄',normal:'📚 知識',hard:'⚡ 難問'};
+  document.getElementById('result-mode-lbl').textContent=`MODE: ${regionNames[currentRegion]||currentRegion}`;
+  const pct=sc/totalQ;
+  document.getElementById('result-msg').textContent=pct>=1?'PERFECT MISSION — 完璧！':pct>=.8?'EXCELLENT — 素晴らしい！':pct>=.6?'MISSION CLEAR — 合格！':pct>=.4?'PARTIAL — もう少し！':'MISSION FAILED — 練習しよう';
+
+  // ストリーク表示（全国・知識のみ）
+  const streakBlock=document.getElementById('result-streak-block');
+  if(isStreakMode()){
+    streakBlock.style.display='';
+    document.getElementById('result-streak-cur').textContent=`🔥 現在の連続正答: ${streak}`;
+    document.getElementById('result-streak-best').textContent=`BEST: ${bestStreak}`;
+  } else {
+    streakBlock.style.display='none';
+  }
+
+  // 全問正解なら✅追加
+  if(currentMode==='map'&&currentRegion!=='all'&&sc===totalQ){
+    document.getElementById('result-msg').textContent='✅ STAGE CLEAR! — 全問正解！';
+    updateClearMarks();
+  }
+}
+
+// ANSWER REVEAL
+function showAnswerReveal(answer){
+  let el=document.getElementById('answer-reveal');
+  if(!el){
+    el=document.createElement('div');
+    el.id='answer-reveal';
+    el.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:35;pointer-events:none;';
+    document.getElementById('app').appendChild(el);
+  }
+  el.innerHTML=`
+    <div style="background:rgba(10,5,5,.88);border:2px solid #e24b4b;border-radius:16px;padding:20px 28px;text-align:center;max-width:320px;animation:rev-in .3s ease-out;">
+      <div style="font-family:'Orbitron',monospace;font-size:10px;color:#e24b4b;letter-spacing:3px;margin-bottom:10px;">⏰ TIME OUT — 正解</div>
+      <div style="font-family:'Noto Sans JP',sans-serif;font-size:26px;font-weight:700;color:#ffe066;letter-spacing:2px;">${answer}</div>
+    </div>`;
+}
+function hideAnswerReveal(){
+  const el=document.getElementById('answer-reveal');
+  if(el)el.remove();
+}
+
+// STARFIELD
+function startStars(){
+  canvas.style.display='block';canvas.width=document.getElementById('app').offsetWidth||600;canvas.height=document.getElementById('app').offsetHeight||900;
+  starsArr=Array.from({length:110},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,s:Math.random()*1.6+.3,sp:Math.random()*.9+.3,op:Math.random()*.7+.2}));
+  if(animId)cancelAnimationFrame(animId);
+  (function loop(){ctx.clearRect(0,0,canvas.width,canvas.height);starsArr.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${s.op})`;ctx.fill();s.y+=s.sp;if(s.y>canvas.height){s.y=0;s.x=Math.random()*canvas.width;}});animId=requestAnimationFrame(loop);})();
+}
+function stopStars(){if(animId){cancelAnimationFrame(animId);animId=null;}canvas.style.display='none';ctx.clearRect(0,0,canvas.width,canvas.height);}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('game-screen').classList.contains('active'))fire();});
+goTop();
+window.addEventListener('resize',()=>{const cv=document.getElementById('bg');if(cv){cv.width=document.getElementById('app').offsetWidth;cv.height=document.getElementById('app').offsetHeight;}});
+</script>
+</body>
+</html>
